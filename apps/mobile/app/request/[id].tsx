@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { Stack, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { PublicProviderProfile, Quote, ServiceRequest } from '@wasla/shared';
 import { Banner, Body, Button, Card, Divider, Empty, ErrorState, H2, Loading, Money, Row, Screen, Title } from '@/components/ui';
@@ -12,6 +12,7 @@ import { must, useAsync } from '@/hooks/useAsync';
 import { fmtDate } from '@/lib/format';
 import { signedUrls } from '@/lib/storage';
 import { errorKey, supabase } from '@/lib/supabase';
+import { confirmDialog } from '@/lib/dialog';
 import { useMe } from '@/providers/AuthProvider';
 import { useRefData } from '@/providers/RefDataProvider';
 import { radius, space } from '@/theme';
@@ -53,11 +54,11 @@ export default function RequestDetail() {
     after ? after(d) : await reload();
   };
 
-  const accept = (q: Quote) => Alert.alert(t('request.accept'), t('request.acceptConfirm'), [
-    { text: t('common.cancel'), style: 'cancel' },
-    { text: t('common.confirm'), onPress: () => void run(q.id, () => supabase.rpc('accept_quote', { p_quote: q.id }),
-      (missionIdNew) => router.replace(`/mission/${missionIdNew as string}`)) },
-  ]);
+  const accept = (q: Quote) => confirmDialog({
+    title: t('request.accept'), message: t('request.acceptConfirm'), confirmLabel: t('common.confirm'), cancelLabel: t('common.cancel'),
+    onConfirm: () => void run(q.id, () => supabase.rpc('accept_quote', { p_quote: q.id }),
+      (missionIdNew) => router.replace(`/mission/${missionIdNew as string}`)),
+  });
 
   return (
     <Screen refreshing={loading} onRefresh={reload}>

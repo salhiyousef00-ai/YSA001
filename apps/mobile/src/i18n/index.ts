@@ -2,7 +2,7 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import * as Localization from 'expo-localization';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { DevSettings, I18nManager } from 'react-native';
+import { DevSettings, I18nManager, Platform } from 'react-native';
 import { DEFAULT_LOCALE, LOCALES, type Locale } from '@wasla/shared';
 import fr from './fr';
 import en from './en';
@@ -30,6 +30,11 @@ export async function initI18n(): Promise<void> {
 
 function applyDirection(l: Locale): boolean {
   const rtl = isRtlLocale(l);
+  if (Platform.OS === 'web') {
+    // Sur le web, le sens de lecture se règle sur le document, sans redémarrage.
+    if (typeof document !== 'undefined') { document.documentElement.dir = rtl ? 'rtl' : 'ltr'; document.documentElement.lang = l; }
+    return false;
+  }
   I18nManager.allowRTL(rtl);
   if (I18nManager.isRTL !== rtl) {
     I18nManager.forceRTL(rtl);

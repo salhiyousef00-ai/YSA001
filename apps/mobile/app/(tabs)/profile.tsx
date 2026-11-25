@@ -1,11 +1,11 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Banner, Body, Button, Card, Divider, H2, ListItem, Screen, Title } from '@/components/ui';
 import { VerificationPill } from '@/components/status';
 import { LanguagePicker } from '@/components/LanguagePicker';
 import { errorKey, supabase } from '@/lib/supabase';
+import { confirmDialog, infoDialog } from '@/lib/dialog';
 import { useMe } from '@/providers/AuthProvider';
 
 export default function ProfileTab() {
@@ -16,9 +16,9 @@ export default function ProfileTab() {
   const isProvider = profile.role === 'provider';
 
   const deleteAccount = () => {
-    Alert.alert(t('profile.deleteAccount'), t('profile.deleteConfirm'), [
-      { text: t('common.cancel'), style: 'cancel' },
-      { text: t('common.delete'), style: 'destructive', onPress: async () => {
+    confirmDialog({
+      title: t('profile.deleteAccount'), message: t('profile.deleteConfirm'), confirmLabel: t('common.delete'),
+      cancelLabel: t('common.cancel'), destructive: true, onConfirm: async () => {
         setDeleting(true); setError(null);
         const { error: e } = await supabase.functions.invoke('delete-account', { method: 'POST' });
         setDeleting(false);
@@ -28,10 +28,10 @@ export default function ProfileTab() {
           setError(t(`errors.${code}` as never, { defaultValue: t('errors.unknown') }));
           return;
         }
-        Alert.alert(t('profile.deleted'));
+        infoDialog(t('profile.deleted'));
         await signOut();
-      } },
-    ]);
+      },
+    });
   };
 
   return (

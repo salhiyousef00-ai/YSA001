@@ -1,6 +1,6 @@
 import { Stack, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { formatMAD, type Milestone, type Mission, type Profile, type Review, type Transaction } from '@wasla/shared';
 import { Banner, Body, Button, Card, Divider, ErrorState, Field, H2, ListItem, Loading, Money, Row, Screen, Title } from '@/components/ui';
@@ -9,6 +9,7 @@ import { must, useAsync } from '@/hooks/useAsync';
 import { fmtDate } from '@/lib/format';
 import { milestoneActions } from '@/lib/milestoneActions';
 import { errorKey, supabase } from '@/lib/supabase';
+import { confirmDialog } from '@/lib/dialog';
 import { useMe } from '@/providers/AuthProvider';
 import { useRefData } from '@/providers/RefDataProvider';
 import { colors, space } from '@/theme';
@@ -64,7 +65,7 @@ export default function MissionDetail() {
   };
 
   const confirm = (title: string, body: string, onOk: () => void) =>
-    Alert.alert(title, body, [{ text: t('common.cancel'), style: 'cancel' }, { text: t('common.confirm'), onPress: onOk }]);
+    confirmDialog({ title, message: body, confirmLabel: t('common.confirm'), cancelLabel: t('common.cancel'), onConfirm: onOk });
 
   const hint = (s: Milestone['status']) => {
     if (s === 'pending') return role === 'client' ? null : t('mission.waitingFunding');

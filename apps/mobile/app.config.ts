@@ -44,6 +44,7 @@ const config: ExpoConfig = {
   // EAS Update : permet d'ouvrir l'app dans Expo Go depuis les serveurs Expo (sans PC joignable).
   runtimeVersion: { policy: 'sdkVersion' },
   updates: projectId ? { url: `https://u.expo.dev/${projectId}` } : undefined,
+  web: { bundler: 'metro', output: 'single', favicon: './assets/favicon.png' },
   experiments: { typedRoutes: true },
   extra: {
     supportsRTL: true,

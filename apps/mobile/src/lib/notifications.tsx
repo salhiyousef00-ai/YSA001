@@ -4,17 +4,19 @@ import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
+
+const IS_WEB = Platform.OS === 'web';
 import { supabase } from './supabase';
 import { useAuth } from '@/providers/AuthProvider';
 import { colors } from '@/theme';
 
-Notifications.setNotificationHandler({
+if (!IS_WEB) Notifications.setNotificationHandler({
   handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }),
 });
 
 /** Enregistre le jeton Expo Push de l'appareil pour l'utilisateur connecté. */
 export async function registerForPush(userId: string): Promise<string | null> {
-  if (!Device.isDevice) return null; // pas de push sur simulateur
+  if (IS_WEB || !Device.isDevice) return null; // pas de push sur le web ni sur simulateur
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('default', { name: 'Wasla', importance: Notifications.AndroidImportance.DEFAULT, lightColor: colors.primary });
   }
@@ -49,6 +51,7 @@ export function NotificationsBridge() {
   }, [uid]);
 
   useEffect(() => {
+    if (IS_WEB) return undefined; // l'API de notifications natives n'existe pas sur le web
     const open = (n: Notifications.Notification) => {
       const data = (n.request.content.data ?? {}) as Record<string, unknown>;
       const route = routeForNotification(String(data.type ?? ''), data);
