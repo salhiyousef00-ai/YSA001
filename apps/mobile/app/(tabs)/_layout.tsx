@@ -1,9 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Tabs } from 'expo-router';
+import { Redirect, Tabs } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/providers/AuthProvider';
 import { colors, shadow } from '@/theme';
-import type { IconName } from '@/components/ui';
+import { Loading, type IconName } from '@/components/ui';
 
 // Icône pleine quand l'onglet est actif, contour sinon
 const icon = (name: string) => ({ color, size, focused }: { color: string | import("react-native").ColorValue; size: number; focused: boolean }) =>
@@ -11,8 +11,11 @@ const icon = (name: string) => ({ color, size, focused }: { color: string | impo
 
 export default function TabsLayout() {
   const { t } = useTranslation();
-  const { profile } = useAuth();
-  const isProvider = profile?.role === 'provider';
+  const { session, profile } = useAuth();
+  // Les onglets exigent un utilisateur connecté et un profil chargé (évite un plantage au démarrage)
+  if (!session) return <Redirect href="/(auth)/welcome" />;
+  if (!profile) return <Loading />;
+  const isProvider = profile.role === 'provider';
   return (
     <Tabs screenOptions={{
       tabBarActiveTintColor: colors.primary, tabBarInactiveTintColor: colors.textMuted,
