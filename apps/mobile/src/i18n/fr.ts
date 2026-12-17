@@ -72,6 +72,9 @@ const fr = {
     waitingFunding: 'En attente du dépôt du client', waitingReport: 'En attente du rapport', waitingValidation: 'En attente de votre validation',
     waitingClient: 'En attente de la validation du client', client: 'Client', provider: 'Prestataire', inEscrow: 'En séquestre', released: 'Versé',
     commission: 'Commission plateforme : {{rate}} %',
+    disputeReasonLabel: 'Motif du litige : {{reason}}', resubmitReport: 'Envoyer un rapport corrigé',
+    disputeProviderHint: 'Le client conteste cette étape. Envoyez un rapport corrigé pour qu’il le valide, ou contactez-le via la messagerie. Sinon, notre équipe arbitrera sous 48 h.',
+    disputeClientHint: 'Litige en cours. Le prestataire peut envoyer un rapport corrigé. Sinon, notre équipe arbitrera sous 48 h.',
   },
   status: {
     mission: { draft: 'Brouillon', open: 'Ouverte', quoted: 'Devis reçus', in_progress: 'En cours', completed: 'Terminée', disputed: 'En litige', cancelled: 'Annulée' },

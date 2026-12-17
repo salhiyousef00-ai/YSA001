@@ -32,6 +32,7 @@ describe('milestone state machine (séquestre)', () => {
   it('litige : libération ou remboursement', () => {
     expect(canTransitionMilestone('disputed', 'released')).toBe(true);
     expect(canTransitionMilestone('disputed', 'refunded')).toBe(true);
+    expect(canTransitionMilestone('disputed', 'submitted')).toBe(true);
   });
   it('ne rembourse jamais une étape non financée ou déjà libérée', () => {
     expect(canTransitionMilestone('pending', 'refunded')).toBe(false);

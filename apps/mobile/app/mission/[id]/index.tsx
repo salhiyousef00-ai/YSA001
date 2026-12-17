@@ -2,7 +2,7 @@ import { Stack, router, useFocusEffect, useLocalSearchParams } from 'expo-router
 import { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { formatMAD, type Milestone, type Mission, type Profile, type Review, type Transaction } from '@wasla/shared';
+import { formatMAD, type Dispute, type Milestone, type Mission, type Profile, type Review, type Transaction } from '@wasla/shared';
 import { Banner, Body, Button, Card, Divider, ErrorState, Field, H2, ListItem, Loading, Money, Row, Screen, Title } from '@/components/ui';
 import { MilestoneStatusPill, MissionStatusPill } from '@/components/status';
 import { must, useAsync } from '@/hooks/useAsync';
@@ -27,14 +27,15 @@ export default function MissionDetail() {
 
   const { data, loading, error: loadError, reload } = useAsync(async () => {
     const mission = await must(supabase.from('missions').select('*').eq('id', id).single()) as Mission;
-    const [milestones, txs, counterpart, review] = await Promise.all([
+    const [milestones, txs, counterpart, review, disputes] = await Promise.all([
       must(supabase.from('milestones').select('*').eq('mission_id', id).order('position')) as Promise<Milestone[]>,
       must(supabase.from('transactions').select('*').eq('mission_id', id)) as Promise<Transaction[]>,
       must(supabase.from('profiles').select('id, full_name, phone, avatar_url')
         .eq('id', mission.client_id === uid ? mission.provider_id : mission.client_id).maybeSingle()) as Promise<Pick<Profile, 'id' | 'full_name' | 'phone'> | null>,
       must(supabase.from('reviews').select('*').eq('mission_id', id).maybeSingle()) as Promise<Review | null>,
+      must(supabase.from('disputes').select('*').eq('mission_id', id).eq('status', 'open')) as Promise<Dispute[]>,
     ]);
-    return { mission, milestones, txs, counterpart, review };
+    return { mission, milestones, txs, counterpart, review, disputes };
   }, [id]);
   useFocusEffect(useCallback(() => { void reload(); }, [reload]));
 
@@ -48,7 +49,7 @@ export default function MissionDetail() {
 
   if (loading && !data) return <Loading />;
   if (loadError || !data) return <ErrorState onRetry={reload} />;
-  const { mission: m, milestones, txs, counterpart, review } = data;
+  const { mission: m, milestones, txs, counterpart, review, disputes } = data;
   const role = profile.role === 'provider' ? 'provider' : 'client';
   const active = m.status === 'in_progress' || m.status === 'disputed';
   const sum = (type: Transaction['type']) => txs.filter((x) => x.type === type).reduce((a, x) => a + x.amount_cents, 0);
@@ -71,6 +72,7 @@ export default function MissionDetail() {
     if (s === 'pending') return role === 'client' ? null : t('mission.waitingFunding');
     if (s === 'funded') return role === 'provider' ? null : t('mission.waitingReport');
     if (s === 'submitted') return role === 'client' ? t('mission.waitingValidation') : t('mission.waitingClient');
+    if (s === 'disputed') return role === 'client' ? t('mission.disputeClientHint') : t('mission.disputeProviderHint');
     return null;
   };
 
@@ -104,6 +106,7 @@ export default function MissionDetail() {
       {milestones.map((ms) => {
         const actions = milestoneActions(ms.status, role, active);
         const amount = formatMAD(ms.amount_cents);
+        const openDispute = ms.status === 'disputed' ? disputes.find((d) => d.milestone_id === ms.id) : undefined;
         return (
           <Card key={ms.id}>
             <Row style={{ justifyContent: 'space-between' }}>
@@ -112,6 +115,9 @@ export default function MissionDetail() {
             </Row>
             <Body style={{ fontWeight: '600' }}>{ms.position}. {ms.title}</Body>
             {ms.due_date ? <Body muted small>{fmtDate(ms.due_date)}</Body> : null}
+            {openDispute ? (
+              <Banner tone="danger" icon="flag">{t('mission.disputeReasonLabel', { reason: openDispute.reason })}</Banner>
+            ) : null}
             {hint(ms.status) ? <Body muted small>{hint(ms.status)}</Body> : null}
             <View style={{ gap: space.sm }}>
               {actions.includes('fund') ? (
@@ -120,7 +126,7 @@ export default function MissionDetail() {
                     () => void rpc(`fund-${ms.id}`, 'fund_milestone', { p_milestone: ms.id }))} />
               ) : null}
               {actions.includes('report') ? (
-                <Button icon="camera-outline" title={t('mission.submitReport')}
+                <Button icon="camera-outline" title={ms.status === 'disputed' ? t('mission.resubmitReport') : t('mission.submitReport')}
                   onPress={() => router.push({ pathname: '/mission/[id]/report', params: { id: m.id, milestone: ms.id } })} />
               ) : null}
               {actions.includes('view') ? (

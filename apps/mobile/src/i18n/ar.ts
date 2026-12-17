@@ -74,6 +74,9 @@ const ar: Translation = {
     waitingFunding: 'في انتظار إيداع العميل', waitingReport: 'في انتظار التقرير', waitingValidation: 'في انتظار موافقتك',
     waitingClient: 'في انتظار موافقة العميل', client: 'العميل', provider: 'مقدم الخدمة', inEscrow: 'محفوظ', released: 'مصروف',
     commission: 'عمولة المنصة: {{rate}}٪',
+    disputeReasonLabel: 'سبب النزاع: {{reason}}', resubmitReport: 'إرسال تقرير مصحح',
+    disputeProviderHint: 'اعترض العميل على هذه المرحلة. أرسل تقريرًا مصححًا ليوافق عليه، أو تواصل معه عبر الرسائل. وإلا سيبت فريقنا في الأمر خلال 48 ساعة.',
+    disputeClientHint: 'نزاع جارٍ. يمكن لمقدم الخدمة إرسال تقرير مصحح. وإلا سيبت فريقنا في الأمر خلال 48 ساعة.',
   },
   status: {
     mission: { draft: 'مسودة', open: 'مفتوح', quoted: 'عروض مستلمة', in_progress: 'جارية', completed: 'منتهية', disputed: 'في نزاع', cancelled: 'ملغاة' },

@@ -8,7 +8,7 @@ export function milestoneActions(status: MilestoneStatus, role: UserRole, missio
   const out: MilestoneAction[] = [];
   if (missionActive) {
     if (role === 'client' && canTransitionMilestone(status, 'funded') && status === 'pending') out.push('fund');
-    if (role === 'provider' && canTransitionMilestone(status, 'submitted') && status === 'funded') out.push('report');
+    if (role === 'provider' && canTransitionMilestone(status, 'submitted') && (status === 'funded' || status === 'disputed')) out.push('report');
     if (role === 'client' && status === 'submitted') out.push('approve', 'dispute');
   }
   if (['submitted', 'approved', 'disputed', 'released'].includes(status)) out.push('view');

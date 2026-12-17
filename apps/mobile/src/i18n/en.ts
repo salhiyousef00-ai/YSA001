@@ -74,6 +74,9 @@ const en: Translation = {
     waitingFunding: 'Waiting for client deposit', waitingReport: 'Waiting for report', waitingValidation: 'Awaiting your approval',
     waitingClient: 'Awaiting client approval', client: 'Client', provider: 'Provider', inEscrow: 'In escrow', released: 'Paid out',
     commission: 'Platform fee: {{rate}}%',
+    disputeReasonLabel: 'Dispute reason: {{reason}}', resubmitReport: 'Send a corrected report',
+    disputeProviderHint: 'The client disputed this milestone. Send a corrected report for them to approve, or contact them via chat. Otherwise our team will decide within 48 hours.',
+    disputeClientHint: 'Dispute in progress. The provider can send a corrected report. Otherwise our team will decide within 48 hours.',
   },
   status: {
     mission: { draft: 'Draft', open: 'Open', quoted: 'Quotes received', in_progress: 'In progress', completed: 'Completed', disputed: 'Disputed', cancelled: 'Cancelled' },

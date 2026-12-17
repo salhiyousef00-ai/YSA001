@@ -14,6 +14,10 @@ describe('milestoneActions', () => {
     expect(milestoneActions('submitted', 'client', true)).toEqual(['approve', 'dispute', 'view']);
     expect(milestoneActions('submitted', 'provider', true)).toEqual(['view']);
   });
+  it('prestataire : rapport corrigé sur une étape contestée', () => {
+    expect(milestoneActions('disputed', 'provider', true)).toEqual(['report', 'view']);
+    expect(milestoneActions('disputed', 'client', true)).toEqual(['view']);
+  });
   it('mission inactive : lecture seule', () => {
     expect(milestoneActions('pending', 'client', false)).toEqual([]);
     expect(milestoneActions('released', 'client', false)).toEqual(['view']);

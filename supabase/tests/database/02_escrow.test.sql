@@ -1,6 +1,6 @@
 begin;
 \ir _fixtures.psql
-select plan(39);
+select plan(44);
 
 -- Demande publiée par C1 à Testville
 :as_c1
@@ -105,6 +105,20 @@ select public.fund_milestone((select id from t_ms where position = 3));
 select public.submit_report((select id from t_ms where position = 3), 'Rapport 3', jsonb_build_array(jsonb_build_object(
   'storage_path', (select id from t_m) || '/' || (select id from t_ms where position = 3) || '/c.jpg',
   'kind','photo','captured_at', now(),'latitude',33.5,'longitude',-7.6)));
+-- Litige corrigé par le prestataire : rapport renvoyé, litige clos, le client garde la main
+:as_c1
+select public.dispute_milestone((select id from t_ms where position = 3), 'Photo floue');
+select throws_ok(format($$ select public.submit_report(%L, 'x', %L) $$, (select id from t_ms where position = 3),
+  jsonb_build_array(jsonb_build_object('storage_path', (select id from t_m) || '/' || (select id from t_ms where position = 3) || '/d.jpg',
+  'kind','photo','captured_at', now(),'latitude',33.5,'longitude',-7.6))), '42501', 'not_provider', 'le client ne peut pas renvoyer de rapport');
+:as_pv
+select lives_ok(format($$ select public.submit_report(%L, 'Rapport 3 corrigé', %L) $$, (select id from t_ms where position = 3),
+  jsonb_build_array(jsonb_build_object('storage_path', (select id from t_m) || '/' || (select id from t_ms where position = 3) || '/d.jpg',
+  'kind','photo','captured_at', now(),'latitude',33.5,'longitude',-7.6))), 'le prestataire renvoie un rapport corrigé');
+:as_root
+select is((select status::text from public.milestones where id = (select id from t_ms where position = 3)), 'submitted', 'étape repasse en rapport envoyé');
+select is((select status::text from public.disputes where milestone_id = (select id from t_ms where position = 3)), 'resolved_resubmit', 'litige clos par le renvoi');
+select is((select status::text from public.missions where id = (select id from t_m)), 'in_progress', 'mission revient en cours après le renvoi');
 :as_c1
 select public.approve_milestone((select id from t_ms where position = 3));
 :as_root

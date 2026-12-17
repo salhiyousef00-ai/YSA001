@@ -19,7 +19,7 @@ export const MILESTONE_TRANSITIONS: Record<MilestoneStatus, readonly MilestoneSt
   funded: ['submitted', 'refunded'],
   submitted: ['approved', 'disputed', 'submitted'],
   approved: ['released'],
-  disputed: ['released', 'refunded', 'funded'],
+  disputed: ['released', 'refunded', 'funded', 'submitted'],
   released: [],
   refunded: [],
 };
