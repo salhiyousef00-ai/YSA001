@@ -46,6 +46,8 @@ const en: Translation = {
     pendingBanner: 'Verification in progress: our team is reviewing your documents (2 business days).',
     rejectedBanner: 'Verification declined: {{reason}}',
     suspendedBanner: 'Your account is suspended. Please contact support.',
+    heroClient: 'Your projects in Morocco, followed with confidence.', heroProvider: 'Your jobs and payments, all in one place.',
+    statActive: 'Active jobs', statDone: 'Completed jobs', seeAll: 'See all',
   },
   request: {
     new: 'New request', service: 'Service', city: 'City', title: 'Title', titlePlaceholder: 'e.g. Villa construction follow-up in Tangier',

@@ -46,6 +46,8 @@ const ar: Translation = {
     pendingBanner: 'التوثيق قيد المعالجة: يراجع فريقنا وثائقك (48 ساعة عمل).',
     rejectedBanner: 'رُفض التوثيق: {{reason}}',
     suspendedBanner: 'حسابك موقوف. يرجى التواصل مع الدعم.',
+    heroClient: 'مشاريعك في المغرب، بمتابعة موثوقة.', heroProvider: 'مهامك ومدفوعاتك في مكان واحد.',
+    statActive: 'مهام جارية', statDone: 'مهام منتهية', seeAll: 'عرض الكل',
   },
   request: {
     new: 'طلب جديد', service: 'الخدمة', city: 'المدينة', title: 'العنوان', titlePlaceholder: 'مثال: متابعة بناء فيلا في طنجة',

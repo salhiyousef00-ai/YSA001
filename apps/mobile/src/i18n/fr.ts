@@ -44,6 +44,8 @@ const fr = {
     pendingBanner: 'Vérification en cours : notre équipe examine vos documents (48 h ouvrées).',
     rejectedBanner: 'Vérification refusée : {{reason}}',
     suspendedBanner: 'Votre compte est suspendu. Contactez le support.',
+    heroClient: 'Vos projets au Maroc, suivis en toute confiance.', heroProvider: 'Vos missions et vos paiements, au même endroit.',
+    statActive: 'Missions en cours', statDone: 'Missions terminées', seeAll: 'Tout voir',
   },
   request: {
     new: 'Nouvelle demande', service: 'Service', city: 'Ville', title: 'Titre', titlePlaceholder: 'Ex. Suivi construction villa à Tanger',

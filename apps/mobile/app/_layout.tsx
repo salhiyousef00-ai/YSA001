@@ -7,6 +7,7 @@ import { initI18n } from '@/i18n';
 import { AuthProvider, useAuth } from '@/providers/AuthProvider';
 import { RefDataProvider } from '@/providers/RefDataProvider';
 import { NotificationsBridge } from '@/lib/notifications';
+import { HeaderBack } from '@/components/HeaderBack';
 import { Loading } from '@/components/ui';
 import { colors } from '@/theme';
 
@@ -41,14 +42,15 @@ function Gate() {
     <>
       <NotificationsBridge />
       <Stack screenOptions={{
-        headerTintColor: colors.primary, headerStyle: { backgroundColor: colors.surface },
-        headerTitleStyle: { color: colors.text }, contentStyle: { backgroundColor: colors.bg }, headerBackTitle: t('common.back'),
+        headerTintColor: colors.primary, headerStyle: { backgroundColor: colors.bg }, headerShadowVisible: false,
+        headerTitleStyle: { color: colors.text, fontWeight: '700', fontSize: 18 }, contentStyle: { backgroundColor: colors.bg },
+        headerBackTitle: t('common.back'), headerBackVisible: false, headerLeft: () => <HeaderBack />,
       }}>
         <Stack.Screen name="(auth)" options={{ headerShown: false }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="onboarding/role" options={{ title: '', headerBackVisible: false }} />
-        <Stack.Screen name="onboarding/client" options={{ title: t('onboarding.clientTitle'), headerBackVisible: false }} />
-        <Stack.Screen name="onboarding/provider" options={{ title: t('onboarding.providerTitle'), headerBackVisible: false }} />
+        <Stack.Screen name="onboarding/role" options={{ title: '', headerLeft: () => null }} />
+        <Stack.Screen name="onboarding/client" options={{ title: t('onboarding.clientTitle'), headerLeft: () => null }} />
+        <Stack.Screen name="onboarding/provider" options={{ title: t('onboarding.providerTitle'), headerLeft: () => null }} />
       </Stack>
     </>
   );

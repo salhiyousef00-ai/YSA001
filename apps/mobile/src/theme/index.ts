@@ -1,15 +1,18 @@
-// Palette sobre « fintech » : vert profond, neutres chauds, contrastes AA.
+// Palette Wasla : vert émeraude profond, sable chaud et accent doré. Contrastes texte ≥ AA.
 export const colors = {
   primary: '#0B5D3B',
-  primaryPressed: '#08472D',
-  primarySoft: '#E7F2EC',
+  primaryPressed: '#084A2F',
+  primaryDark: '#063A25',
+  primarySoft: '#E3F1E9',
   onPrimary: '#FFFFFF',
-  bg: '#F6F7F6',
+  accent: '#C8892B',
+  accentSoft: '#FBF0DC',
+  bg: '#F6F3EE',
   surface: '#FFFFFF',
-  surfaceAlt: '#F0F3F1',
-  text: '#0F1A14',
-  textMuted: '#55655C',
-  border: '#DCE3DF',
+  surfaceAlt: '#F1EDE6',
+  text: '#13211A',
+  textMuted: '#5B675F',
+  border: '#E4DED4',
   success: '#067647',
   successSoft: '#DCFAE6',
   warning: '#93370D',
@@ -22,16 +25,24 @@ export const colors = {
 } as const;
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
-export const radius = { sm: 8, md: 12, lg: 16, pill: 999 } as const;
+export const radius = { sm: 10, md: 14, lg: 20, xl: 28, pill: 999 } as const;
 export const font = {
-  title: { fontSize: 26, fontWeight: '700' as const, letterSpacing: -0.3 },
-  h2: { fontSize: 20, fontWeight: '700' as const },
+  title: { fontSize: 28, fontWeight: '800' as const, letterSpacing: -0.5, lineHeight: 34 },
+  h2: { fontSize: 20, fontWeight: '700' as const, letterSpacing: -0.2 },
   h3: { fontSize: 17, fontWeight: '600' as const },
   body: { fontSize: 16, lineHeight: 23 },
   small: { fontSize: 14, lineHeight: 20 },
   caption: { fontSize: 12, lineHeight: 16 },
-  amount: { fontSize: 28, fontWeight: '700' as const, fontVariant: ['tabular-nums' as const] },
+  amount: { fontSize: 30, fontWeight: '800' as const, letterSpacing: -0.5, fontVariant: ['tabular-nums' as const] },
 };
+/** Ombres douces (boxShadow est pris en charge sur iOS, Android et web). */
+export const shadow = {
+  card: { boxShadow: '0px 1px 2px rgba(19, 33, 26, 0.06), 0px 4px 16px rgba(19, 33, 26, 0.06)' },
+  raised: { boxShadow: '0px 6px 24px rgba(11, 93, 59, 0.22)' },
+  bar: { boxShadow: '0px -2px 16px rgba(19, 33, 26, 0.08)' },
+} as const;
+/** Largeur maximale du contenu sur grand écran (PC, tablette) */
+export const contentMaxWidth = 760;
 /** Cibles tactiles ≥ 44 pt (WCAG 2.5.5) */
 export const minTouch = 48;
 

@@ -1,9 +1,10 @@
+import { Ionicons } from '@expo/vector-icons';
 import { Stack, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { formatMAD, type Dispute, type Milestone, type Mission, type Profile, type Review, type Transaction } from '@wasla/shared';
-import { Banner, Body, Button, Card, Divider, ErrorState, Field, H2, ListItem, Loading, Money, Row, Screen, Title } from '@/components/ui';
+import { Banner, Body, Button, Card, Divider, ErrorState, Field, H2, ListItem, Loading, Money, Motif, Row, Screen, Title } from '@/components/ui';
 import { MilestoneStatusPill, MissionStatusPill } from '@/components/status';
 import { must, useAsync } from '@/hooks/useAsync';
 import { fmtDate } from '@/lib/format';
@@ -12,7 +13,7 @@ import { errorKey, supabase } from '@/lib/supabase';
 import { confirmDialog } from '@/lib/dialog';
 import { useMe } from '@/providers/AuthProvider';
 import { useRefData } from '@/providers/RefDataProvider';
-import { colors, space } from '@/theme';
+import { colors, radius, shadow, space } from '@/theme';
 
 export default function MissionDetail() {
   const { t } = useTranslation();
@@ -82,14 +83,21 @@ export default function MissionDetail() {
       <MissionStatusPill status={m.status} />
       <Title sub={serviceName(m.service_id)}>{m.title}</Title>
 
-      <Card>
-        <Row style={{ justifyContent: 'space-between' }}>
-          <View><Body muted small>{t('mission.inEscrow')}</Body><Money cents={inEscrow} size="amount" /></View>
-          <View style={{ alignItems: 'flex-end' }}><Body muted small>{t('mission.released')}</Body><Money cents={sum('release') + sum('commission')} size="h3" /></View>
+      <View style={{ backgroundColor: colors.primary, borderRadius: radius.xl, padding: space.xl, gap: space.sm, overflow: 'hidden', ...shadow.raised }}>
+        <Motif size={200} style={{ position: 'absolute', top: -60, end: -50 }} />
+        <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
+          <View>
+            <Row gap={6}><Ionicons name="lock-closed" size={14} color={colors.accentSoft} /><Body small style={{ color: colors.accentSoft }}>{t('mission.inEscrow')}</Body></Row>
+            <Money cents={inEscrow} size="amount" color={colors.onPrimary} />
+          </View>
+          <View style={{ alignItems: 'flex-end' }}>
+            <Body small style={{ color: 'rgba(255,255,255,0.75)' }}>{t('mission.released')}</Body>
+            <Money cents={sum('release') + sum('commission')} size="h3" color={colors.onPrimary} />
+          </View>
         </Row>
-        <Body muted small>{t('mission.escrowExplainer')}</Body>
-        <Body muted small>{t('mission.commission', { rate: Math.round(Number(m.commission_rate) * 100) })}</Body>
-      </Card>
+        <Body small style={{ color: 'rgba(255,255,255,0.85)' }}>{t('mission.escrowExplainer')}</Body>
+        <Body small style={{ color: 'rgba(255,255,255,0.7)' }}>{t('mission.commission', { rate: Math.round(Number(m.commission_rate) * 100) })}</Body>
+      </View>
 
       <Card>
         <ListItem icon="person-outline" title={counterpart?.full_name ?? '—'}

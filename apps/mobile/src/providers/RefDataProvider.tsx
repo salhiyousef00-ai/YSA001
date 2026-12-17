@@ -7,6 +7,8 @@ interface RefData {
   services: Service[];
   cities: City[];
   serviceName: (id: string) => string;
+  /** Icône Ionicons associée au service (par slug) */
+  serviceIcon: (id: string) => string;
   cityName: (id: number | null | undefined) => string;
   reload: () => Promise<void>;
 }
@@ -32,6 +34,13 @@ export function RefDataProvider({ children }: { children: ReactNode }) {
   const value = useMemo<RefData>(() => ({
     services, cities, reload,
     serviceName: (id) => { const s = services.find((x) => x.id === id); return s ? localized(s as never, 'name', locale) : '—'; },
+    serviceIcon: (id) => {
+      const slug = services.find((x) => x.id === id)?.slug ?? '';
+      if (slug.includes('chantier')) return 'construct';
+      if (slug.includes('demarche') || slug.includes('admin')) return 'document-text';
+      if (slug.includes('bien')) return 'home';
+      return 'briefcase';
+    },
     cityName: (id) => { const c = cities.find((x) => x.id === id); return c ? localized(c as never, 'name', locale) : '—'; },
   }), [services, cities, locale]);
 

@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Banner, Body, Button, Chip, Field, Row, Screen, Title } from '@/components/ui';
+import { Banner, Body, Button, Card, Chip, Field, Row, Screen, Title } from '@/components/ui';
 import { currentLocale } from '@/i18n';
 import { supabase } from '@/lib/supabase';
+import { space } from '@/theme';
 
 type Mode = 'email' | 'phone';
 
@@ -52,6 +53,7 @@ export default function SignIn() {
     <Screen>
       <Title>{t('auth.signInTitle')}</Title>
       {!usePassword ? <Body muted small>{t('auth.newAccountHint')}</Body> : null}
+      <Card style={{ gap: space.lg }}>
       <Row>
         <Chip label={t('auth.byEmail')} selected={mode === 'email'} onPress={() => setMode('email')} />
         <Chip label={t('auth.byPhone')} selected={mode === 'phone'} onPress={() => { setMode('phone'); setUsePassword(false); }} />
@@ -72,6 +74,7 @@ export default function SignIn() {
       {mode === 'email' ? (
         <Button variant="ghost" title={usePassword ? t('auth.useOtp') : t('auth.usePassword')} onPress={() => setUsePassword((v) => !v)} />
       ) : null}
+      </Card>
     </Screen>
   );
 }
