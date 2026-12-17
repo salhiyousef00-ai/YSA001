@@ -1,6 +1,6 @@
 begin;
 \ir _fixtures.psql
-select plan(44);
+select plan(46);
 
 -- Demande publiée par C1 à Testville
 :as_c1
@@ -114,11 +114,17 @@ select throws_ok(format($$ select public.submit_report(%L, 'x', %L) $$, (select 
 :as_pv
 select lives_ok(format($$ select public.submit_report(%L, 'Rapport 3 corrigé', %L) $$, (select id from t_ms where position = 3),
   jsonb_build_array(jsonb_build_object('storage_path', (select id from t_m) || '/' || (select id from t_ms where position = 3) || '/d.jpg',
-  'kind','photo','captured_at', now(),'latitude',33.5,'longitude',-7.6))), 'le prestataire renvoie un rapport corrigé');
+  'kind','photo','captured_at', now(),'latitude',33.5,'longitude',-7.6),
+  jsonb_build_object('storage_path', (select id from t_m) || '/' || (select id from t_ms where position = 3) || '/devis.pdf',
+  'kind','document','source','import'))), 'le prestataire renvoie un rapport corrigé avec un PDF importé');
+select throws_ok(format($$ select public.submit_report(%L, 'x', %L) $$, (select id from t_ms where position = 3),
+  jsonb_build_array(jsonb_build_object('storage_path', (select id from t_m) || '/' || (select id from t_ms where position = 3) || '/e.jpg',
+  'kind','photo','source','autre'))), 'P0001', 'invalid_media', 'source de média inconnue refusée');
 :as_root
 select is((select status::text from public.milestones where id = (select id from t_ms where position = 3)), 'submitted', 'étape repasse en rapport envoyé');
 select is((select status::text from public.disputes where milestone_id = (select id from t_ms where position = 3)), 'resolved_resubmit', 'litige clos par le renvoi');
 select is((select status::text from public.missions where id = (select id from t_m)), 'in_progress', 'mission revient en cours après le renvoi');
+select is((select count(*)::int from public.report_media where source = 'import' and kind = 'document' and latitude is null), 1, 'fichier importé enregistré sans GPS');
 :as_c1
 select public.approve_milestone((select id from t_ms where position = 3));
 :as_root

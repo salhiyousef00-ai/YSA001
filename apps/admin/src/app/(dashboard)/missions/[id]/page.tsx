@@ -55,10 +55,14 @@ export default async function MissionDetail({ params, searchParams }: { params: 
             return (
               <div key={x.id}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                {u ? (x.kind === 'photo' ? <img src={u} alt="Preuve" /> : <video src={u} controls style={{ width: '100%' }} />) : <p className="muted">Fichier indisponible</p>}
-                <p className="muted">{fmtDate(x.captured_at)} · <a target="_blank" rel="noreferrer"
-                  href={`https://www.openstreetmap.org/?mlat=${x.latitude}&mlon=${x.longitude}#map=18/${x.latitude}/${x.longitude}`}>
-                  {x.latitude.toFixed(5)}, {x.longitude.toFixed(5)}</a>{x.accuracy_m ? ` ± ${Math.round(x.accuracy_m)} m` : ''}</p>
+                {u ? (x.kind === 'photo' ? <img src={u} alt="Preuve" />
+                  : x.kind === 'document' ? <a href={u} target="_blank" rel="noreferrer">Ouvrir le fichier PDF</a>
+                  : <video src={u} controls style={{ width: '100%' }} />) : <p className="muted">Fichier indisponible</p>}
+                {x.source === 'import' || x.captured_at == null || x.latitude == null || x.longitude == null
+                  ? <p className="muted">Importé depuis l’appareil : date et lieu non vérifiés</p>
+                  : <p className="muted">{fmtDate(x.captured_at)} · <a target="_blank" rel="noreferrer"
+                      href={`https://www.openstreetmap.org/?mlat=${x.latitude}&mlon=${x.longitude}#map=18/${x.latitude}/${x.longitude}`}>
+                      {x.latitude.toFixed(5)}, {x.longitude.toFixed(5)}</a>{x.accuracy_m ? ` ± ${Math.round(x.accuracy_m)} m` : ''}</p>}
               </div>
             );
           })}</div>

@@ -1,20 +1,23 @@
 import { Ionicons } from '@expo/vector-icons';
 import { CameraView, useCameraPermissions, useMicrophonePermissions, type CameraMode } from 'expo-camera';
+import * as DocumentPicker from 'expo-document-picker';
 import { Image } from 'expo-image';
+import * as ImagePicker from 'expo-image-picker';
 import * as Location from 'expo-location';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Banner, Body, Button, Chip, Field, H2, Row, Screen } from '@/components/ui';
-import { currentFix, ProofLocationError, toMediaPayload, type CapturedProof } from '@/lib/proof';
+import { currentFix, importKind, ProofLocationError, toMediaPayload, type CapturedProof, type ImportedFile, type ReportItem } from '@/lib/proof';
 import { uploadFile } from '@/lib/storage';
 import { errorKey, supabase } from '@/lib/supabase';
 import { colors, radius, space } from '@/theme';
 
 /**
- * Rapport d'étape. Les preuves sont prises UNIQUEMENT via la caméra intégrée (aucun accès à la galerie) ;
- * l'horodatage et la position GPS sont capturés au moment de la prise et vérifiés côté serveur (fraîcheur).
+ * Rapport d'étape. Les preuves prises avec la caméra intégrée sont horodatées et géolocalisées au moment
+ * de la prise, et vérifiées côté serveur (fraîcheur). Le prestataire peut aussi importer des photos, vidéos
+ * ou PDF depuis son appareil : ils sont marqués « importés » (ni date de prise ni GPS garantis).
  */
 export default function ReportCapture() {
   const { t } = useTranslation();
@@ -27,7 +30,7 @@ export default function ReportCapture() {
   const [recording, setRecording] = useState(false);
   const [fix, setFix] = useState<Location.LocationObject | null>(null);
   const [gpsError, setGpsError] = useState<string | null>(null);
-  const [proofs, setProofs] = useState<CapturedProof[]>([]);
+  const [proofs, setProofs] = useState<ReportItem[]>([]);
   const [body, setBody] = useState('');
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -46,15 +49,7 @@ export default function ReportCapture() {
   }, [locPerm?.granted]);
 
   if (!camPerm || !locPerm) return <Screen><Body>{t('common.loading')}</Body></Screen>;
-  if (!camPerm.granted || !locPerm.granted) {
-    return (
-      <Screen>
-        <Stack.Screen options={{ title: t('report.title') }} />
-        <Banner tone="warning" icon="camera">{!camPerm.granted ? t('report.permissionCamera') : t('report.permissionLocation')}</Banner>
-        <Button title={t('report.grant')} onPress={async () => { await requestCam(); await requestLoc(); }} />
-      </Screen>
-    );
-  }
+  const cameraReady = camPerm.granted && locPerm.granted;
 
   const stamp = (uri: string, kind: CapturedProof['kind'], mimeType: string): CapturedProof | null => {
     if (!fix) { setGpsError('gps'); return null; }
@@ -83,6 +78,34 @@ export default function ReportCapture() {
     } finally { setRecording(false); }
   };
 
+  const addImports = (files: ImportedFile[], rejected: number) => {
+    setError(rejected > 0 ? t('report.importUnsupported') : null);
+    if (files.length) setProofs((xs) => [...xs, ...files]);
+  };
+
+  const importMedia = async () => {
+    const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images', 'videos'], allowsMultipleSelection: true, quality: 0.7, exif: false });
+    if (res.canceled) return;
+    const files: ImportedFile[] = [];
+    for (const a of res.assets) {
+      const mimeType = a.mimeType ?? (a.type === 'video' ? 'video/mp4' : 'image/jpeg');
+      const kind = importKind(mimeType);
+      if (kind) files.push({ source: 'import', uri: a.uri, kind, mimeType, name: a.fileName ?? undefined });
+    }
+    addImports(files, res.assets.length - files.length);
+  };
+
+  const importDocument = async () => {
+    const res = await DocumentPicker.getDocumentAsync({ type: ['application/pdf', 'image/*', 'video/*'], multiple: true, copyToCacheDirectory: true });
+    if (res.canceled) return;
+    const files: ImportedFile[] = [];
+    for (const a of res.assets) {
+      const kind = importKind(a.mimeType);
+      if (kind && a.mimeType && (a.size ?? 0) <= 100 * 1024 * 1024) files.push({ source: 'import', uri: a.uri, kind, mimeType: a.mimeType, name: a.name });
+    }
+    addImports(files, res.assets.length - files.length);
+  };
+
   const submit = async () => {
     if (proofs.length === 0) { setError(t('report.needMedia')); return; }
     setError(null); setProgress({ done: 0, total: proofs.length });
@@ -105,6 +128,12 @@ export default function ReportCapture() {
     <Screen>
       <Stack.Screen options={{ title: t('report.title') }} />
       <Banner tone="primary" icon="shield-checkmark">{t('report.cameraOnly')}</Banner>
+      {!cameraReady ? (
+        <>
+          <Banner tone="warning" icon="camera">{!camPerm.granted ? t('report.permissionCamera') : t('report.permissionLocation')}</Banner>
+          <Button title={t('report.grant')} onPress={async () => { await requestCam(); await requestLoc(); }} />
+        </>
+      ) : (<>
       <View style={styles.cameraWrap}>
         <CameraView ref={camera} style={StyleSheet.absoluteFill} mode={mode} facing="back" videoQuality="720p" />
         <View style={styles.gps}>
@@ -124,13 +153,23 @@ export default function ReportCapture() {
         <Chip label={t('report.photo')} selected={mode === 'picture'} onPress={() => !recording && setMode('picture')} />
         <Chip label={t('report.video')} selected={mode === 'video'} onPress={() => !recording && setMode('video')} />
       </Row>
+      </>)}
+      <H2>{t('report.importTitle')}</H2>
+      <Body muted small>{t('report.importHint')}</Body>
+      <Row>
+        <Button variant="secondary" icon="images-outline" title={t('report.importMedia')} onPress={() => void importMedia()} disabled={recording} />
+        <Button variant="secondary" icon="document-attach-outline" title={t('report.importFile')} onPress={() => void importDocument()} disabled={recording} />
+      </Row>
       <H2>{t('report.media', { count: proofs.length })}</H2>
       <Row>
         {proofs.map((p, i) => (
           <Pressable key={p.uri} accessibilityLabel={t('common.delete')} onPress={() => setProofs((xs) => xs.filter((_, j) => j !== i))}>
             {p.kind === 'photo'
               ? <Image source={{ uri: p.uri }} style={styles.thumb} />
-              : <View style={[styles.thumb, styles.videoThumb]}><Ionicons name="videocam" size={28} color={colors.primary} /></View>}
+              : <View style={[styles.thumb, styles.videoThumb]}>
+                  <Ionicons name={p.kind === 'video' ? 'videocam' : 'document-text'} size={28} color={colors.primary} />
+                </View>}
+            {p.source === 'import' ? <Text style={styles.importBadge}>{t('report.imported')}</Text> : null}
           </Pressable>
         ))}
       </Row>
@@ -151,5 +190,7 @@ const styles = StyleSheet.create({
     marginBottom: space.lg, alignItems: 'center', justifyContent: 'center' },
   stopSquare: { width: 24, height: 24, backgroundColor: '#fff', borderRadius: 4 },
   thumb: { width: 80, height: 80, borderRadius: radius.sm },
+  importBadge: { position: 'absolute', bottom: 4, start: 4, backgroundColor: 'rgba(0,0,0,0.6)', color: '#fff', fontSize: 10,
+    paddingHorizontal: 4, borderRadius: 4, overflow: 'hidden' },
   videoThumb: { backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
 });

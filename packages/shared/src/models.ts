@@ -54,8 +54,10 @@ export interface Milestone {
 }
 export interface Report { id: string; milestone_id: string; author_id: string; body: string; created_at: string }
 export interface ReportMedia {
-  id: string; report_id: string; storage_path: string; kind: 'photo' | 'video'; captured_at: string;
-  latitude: number; longitude: number; accuracy_m: number | null;
+  id: string; report_id: string; storage_path: string; kind: 'photo' | 'video' | 'document';
+  /** camera : prise dans l'app (date + GPS vérifiés) ; import : fichier de l'appareil (non vérifié) */
+  source: 'camera' | 'import';
+  captured_at: string | null; latitude: number | null; longitude: number | null; accuracy_m: number | null;
 }
 export interface Transaction {
   id: string; mission_id: string; milestone_id: string; type: TxType; amount_cents: number;

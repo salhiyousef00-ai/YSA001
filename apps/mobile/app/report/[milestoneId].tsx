@@ -23,7 +23,7 @@ export default function ReportView() {
 
   if (loading && !data) return <Loading />;
   if (error || !data) return <ErrorState onRetry={reload} />;
-  const mapUrl = (m: ReportMedia) => `https://www.openstreetmap.org/?mlat=${m.latitude}&mlon=${m.longitude}#map=18/${m.latitude}/${m.longitude}`;
+  const mapUrl = (m: { latitude: number; longitude: number }) => `https://www.openstreetmap.org/?mlat=${m.latitude}&mlon=${m.longitude}#map=18/${m.latitude}/${m.longitude}`;
 
   return (
     <Screen refreshing={loading} onRefresh={reload}>
@@ -39,22 +39,30 @@ export default function ReportView() {
               <View key={m.id} style={{ gap: space.xs }}>
                 {m.kind === 'photo' && url ? (
                   <Image source={{ uri: url }} style={{ width: '100%', aspectRatio: 4 / 3, borderRadius: radius.md }} contentFit="cover"
-                    accessibilityLabel={t('report.capturedAt', { date: fmtDateTime(m.captured_at) })} />
+                    accessibilityLabel={m.captured_at ? t('report.capturedAt', { date: fmtDateTime(m.captured_at) }) : t('report.importedLong')} />
                 ) : (
                   <Pressable accessibilityRole="button" onPress={() => url && Linking.openURL(url)}
                     style={{ height: 120, borderRadius: radius.md, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
-                    <Ionicons name="play-circle" size={48} color={colors.primary} />
+                    <Ionicons name={m.kind === 'document' ? 'document-text' : 'play-circle'} size={48} color={colors.primary} />
+                    {m.kind === 'document' ? <Body small>{t('report.openFile')}</Body> : null}
                   </Pressable>
                 )}
-                <Row>
-                  <Ionicons name="time-outline" size={14} color={colors.textMuted} />
-                  <Body muted small>{t('report.capturedAt', { date: fmtDateTime(m.captured_at) })}</Body>
-                </Row>
-                <Row>
-                  <Ionicons name="location-outline" size={14} color={colors.textMuted} />
-                  <Body muted small>{m.latitude.toFixed(5)}, {m.longitude.toFixed(5)}{m.accuracy_m ? ` (± ${Math.round(m.accuracy_m)} m)` : ''}</Body>
-                </Row>
-                <Button variant="ghost" icon="map-outline" title={t('report.openMap')} onPress={() => Linking.openURL(mapUrl(m))} />
+                {m.source === 'import' || m.captured_at == null || m.latitude == null || m.longitude == null ? (
+                  <Row>
+                    <Ionicons name="cloud-upload-outline" size={14} color={colors.textMuted} />
+                    <Body muted small>{t('report.importedLong')}</Body>
+                  </Row>
+                ) : (<>
+                  <Row>
+                    <Ionicons name="time-outline" size={14} color={colors.textMuted} />
+                    <Body muted small>{t('report.capturedAt', { date: fmtDateTime(m.captured_at) })}</Body>
+                  </Row>
+                  <Row>
+                    <Ionicons name="location-outline" size={14} color={colors.textMuted} />
+                    <Body muted small>{m.latitude.toFixed(5)}, {m.longitude.toFixed(5)}{m.accuracy_m ? ` (± ${Math.round(m.accuracy_m)} m)` : ''}</Body>
+                  </Row>
+                  <Button variant="ghost" icon="map-outline" title={t('report.openMap')} onPress={() => Linking.openURL(mapUrl({ latitude: m.latitude ?? 0, longitude: m.longitude ?? 0 }))} />
+                </>)}
               </View>
             );
           })}

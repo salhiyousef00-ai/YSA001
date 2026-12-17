@@ -9,7 +9,8 @@ function randomId(): string {
 /** Upload d'un fichier local (URI expo) vers un bucket. Le 1er segment du chemin conditionne la RLS. */
 export async function uploadFile(bucket: Bucket, folder: string, uri: string, contentType: string, name?: string) {
   const ext = contentType.includes('mp4') || contentType.includes('quicktime') ? 'mp4'
-    : contentType.includes('png') ? 'png' : contentType.includes('pdf') ? 'pdf' : 'jpg';
+    : contentType.includes('png') ? 'png' : contentType.includes('pdf') ? 'pdf'
+    : contentType.includes('webp') ? 'webp' : contentType.includes('heic') ? 'heic' : 'jpg';
   const path = `${folder}/${name ?? randomId()}.${ext}`;
   const body = await (await fetch(uri)).arrayBuffer();
   const { error } = await supabase.storage.from(bucket).upload(path, body, { contentType, upsert: false });
