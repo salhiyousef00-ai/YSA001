@@ -8,8 +8,10 @@ import { Motif, Row } from './ui';
 import { colors, font, radius, shadow, space } from '@/theme';
 
 /** Mise en page des écrans d'authentification : bandeau de marque + feuille blanche + pied rassurant. */
-export function AuthShell({ title, subtitle, children, back = true }: {
+export function AuthShell({ title, subtitle, children, back = true, backHref = '/(auth)/welcome' }: {
   title: string; subtitle?: ReactNode; children: ReactNode; back?: boolean;
+  /** Écran de repli quand il n'y a pas d'historique (app ouverte directement sur cet écran). */
+  backHref?: string;
 }) {
   const { t } = useTranslation();
   return (
@@ -21,8 +23,9 @@ export function AuthShell({ title, subtitle, children, back = true }: {
             <Motif size={260} style={{ position: 'absolute', top: -90, end: -80 }} />
             <Motif size={120} style={{ position: 'absolute', bottom: -30, start: -30 }} opacity={0.06} />
             <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
-              {back && router.canGoBack() ? (
-                <Pressable accessibilityRole="button" accessibilityLabel={t('common.back')} onPress={() => router.back()}
+              {back ? (
+                <Pressable accessibilityRole="button" accessibilityLabel={t('common.back')}
+                  onPress={() => (router.canGoBack() ? router.back() : router.replace(backHref as never))}
                   hitSlop={10} style={styles.back}>
                   <Ionicons name={I18nManager.isRTL ? 'chevron-forward' : 'chevron-back'} size={22} color={colors.onPrimary} />
                 </Pressable>

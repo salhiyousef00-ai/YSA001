@@ -50,7 +50,7 @@ export default function Verify() {
   };
 
   return (
-    <AuthShell title={t('auth.verifyTitle')} subtitle={t('auth.verifySubtitle', { target })}>
+    <AuthShell backHref="/(auth)/sign-in" title={t('auth.verifyTitle')} subtitle={t('auth.verifySubtitle', { target })}>
       <Pressable onPress={() => input.current?.focus()} accessibilityLabel={t('auth.code')}>
         <View style={styles.cells}>
           {Array.from({ length: cells }, (_, i) => {
@@ -83,7 +83,7 @@ export default function Verify() {
             {wait > 0 ? t('auth.resendIn', { s: wait }) : t('auth.resend')}
           </Text>
         </Pressable>
-        <Pressable accessibilityRole="button" onPress={() => router.back()} hitSlop={10}>
+        <Pressable accessibilityRole="button" onPress={() => (router.canGoBack() ? router.back() : router.replace('/(auth)/sign-in'))} hitSlop={10}>
           <Text style={[font.small, { fontWeight: '700', color: colors.primary }]}>{t('auth.changeTarget')}</Text>
         </Pressable>
       </View>
