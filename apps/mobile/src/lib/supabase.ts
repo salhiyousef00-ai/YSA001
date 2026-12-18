@@ -28,3 +28,14 @@ export function errorKey(e: unknown): string {
   const code = msg.split(':')[0]?.trim() ?? 'unknown';
   return /^[a-z_]+$/.test(code) ? code : 'unknown';
 }
+
+/** Message brut d'une erreur (Supabase, Storage, réseau) pour le diagnostic. */
+export function errorDetail(e: unknown): string {
+  if (typeof e === 'object' && e) {
+    const o = e as { message?: unknown; error?: unknown; statusCode?: unknown; status?: unknown };
+    const msg = String(o.message ?? o.error ?? '');
+    const status = o.statusCode ?? o.status;
+    return status ? `${msg} [${String(status)}]` : msg;
+  }
+  return String(e);
+}

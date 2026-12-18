@@ -11,7 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { Banner, Body, Button, Chip, Field, H2, Row, Screen } from '@/components/ui';
 import { currentFix, importKind, ProofLocationError, toMediaPayload, type CapturedProof, type ImportedFile, type ReportItem } from '@/lib/proof';
 import { uploadFile } from '@/lib/storage';
-import { errorKey, supabase } from '@/lib/supabase';
+import { errorDetail, errorKey, supabase } from '@/lib/supabase';
 import { colors, radius, space } from '@/theme';
 
 /**
@@ -109,18 +109,24 @@ export default function ReportCapture() {
   const submit = async () => {
     if (proofs.length === 0) { setError(t('report.needMedia')); return; }
     setError(null); setProgress({ done: 0, total: proofs.length });
+    let step = 'upload';
     try {
       const media = [];
       for (const [i, p] of proofs.entries()) {
+        step = `upload ${i + 1}/${proofs.length} (${p.kind})`;
         const path = await uploadFile('reports', `${missionId}/${milestone}`, p.uri, p.mimeType);
         media.push(toMediaPayload(p, path));
         setProgress({ done: i + 1, total: proofs.length });
       }
+      step = 'submit_report';
       const { error: e } = await supabase.rpc('submit_report', { p_milestone: milestone, p_body: body.trim(), p_media: media });
       if (e) throw e;
       router.back();
     } catch (e) {
-      setError(t(`errors.${errorKey(e)}` as never, { defaultValue: t('errors.unknown') }));
+      const key = errorKey(e);
+      const text = t(`errors.${key}` as never, { defaultValue: t('errors.unknown') });
+      // Détail technique affiché pour les erreurs non reconnues (aide au diagnostic)
+      setError(key === 'unknown' || text === t('errors.unknown') ? `${text}\n[${step}] ${errorDetail(e)}` : text);
     } finally { setProgress(null); }
   };
 
