@@ -9,11 +9,12 @@ export default async function Dashboard() {
     if (filter) q = filter(q);
     return (await q).count ?? 0;
   };
-  const [pending, active, disputes, users] = await Promise.all([
+  const [pending, active, disputes, users, complaints] = await Promise.all([
     count('provider_profiles', (q) => q.eq('verification_status', 'pending')),
     count('missions', (q) => q.in('status', ['in_progress', 'disputed'])),
     count('disputes', (q) => q.eq('status', 'open')),
     count('profiles'),
+    count('complaints', (q) => q.in('status', ['new', 'in_review'])),
   ]);
   const { data: txs } = await supabase.from('transactions').select('type, amount_cents');
   const sum = (t: string) => (txs ?? []).filter((x) => x.type === t).reduce((a, x) => a + x.amount_cents, 0);
@@ -29,6 +30,8 @@ export default async function Dashboard() {
           <div className="muted">Missions actives</div><div className="stat">{active}</div></Link>
         <Link href="/disputes" className="card" style={{ textDecoration: 'none', color: 'inherit' }}>
           <div className="muted">Litiges ouverts</div><div className="stat" style={{ color: disputes ? 'var(--danger)' : undefined }}>{disputes}</div></Link>
+        <Link href="/complaints" className="card" style={{ textDecoration: 'none', color: 'inherit' }}>
+          <div className="muted">Signalements à traiter</div><div className="stat" style={{ color: complaints ? 'var(--danger)' : undefined }}>{complaints}</div></Link>
         <div className="card"><div className="muted">Utilisateurs</div><div className="stat">{users}</div></div>
         <div className="card"><div className="muted">Fonds en séquestre</div><div className="stat">{formatMAD(escrow)}</div></div>
         <div className="card"><div className="muted">Commissions perçues</div><div className="stat">{formatMAD(sum('commission'))}</div></div>

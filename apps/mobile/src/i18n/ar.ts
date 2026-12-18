@@ -75,6 +75,17 @@ const ar: Translation = {
     addMilestone: 'إضافة مرحلة', milestoneTitle: 'عنوان المرحلة', amount: 'المبلغ (درهم)', total: 'المجموع',
     submit: 'إرسال العرض', sent: 'تم إرسال العرض', withdraw: 'سحب العرض', youReceive: 'ستتلقى {{amount}} بعد العمولة ({{rate}}٪).',
   },
+  complaint: {
+    cta: 'الإبلاغ عن مشكلة', title: 'الإبلاغ عن مشكلة',
+    intro: 'صف ما حدث. بلاغك سري: لا يطّلع عليه إلا فريق وصلة، ولا يراه الشخص المعني.',
+    category: 'نوع المشكلة', description: 'ماذا حدث؟', descriptionPlaceholder: 'التواريخ، الوقائع، الرسائل المعنية… (10 أحرف على الأقل)',
+    submit: 'إرسال البلاغ', sent: 'تم إرسال البلاغ. سيدرسه فريقنا ويخبرك بالقرار.',
+    urgent: 'في حال وجود تهديد أو خطر فوري، اتصل أولًا بالسلطات (الشرطة: 19).',
+    mine: 'بلاغاتي', none: 'لا توجد بلاغات.', adminNote: 'رد الفريق: {{note}}',
+    categories: { service_quality: 'جودة الخدمة', delay_absence: 'تأخر أو غياب', behavior: 'السلوك',
+      off_platform_payment: 'طلب الدفع خارج التطبيق', fraud: 'احتيال أو إثبات مزيف', other: 'أخرى' },
+    status: { new: 'مستلم', in_review: 'قيد الدراسة', resolved: 'تمت المعالجة', dismissed: 'مغلق' },
+  },
   mission: {
     title: 'المهمة', milestones: 'المراحل', fund: 'إيداع {{amount}}', fundConfirm: 'إيداع {{amount}} في الحساب المحفوظ؟ لن يُصرف لمقدم الخدمة إلا بعد موافقتك.',
     approve: 'الموافقة والصرف', approveConfirm: 'الموافقة على هذه المرحلة تصرف {{amount}} لمقدم الخدمة. لا يمكن التراجع.',
@@ -140,6 +151,7 @@ const ar: Translation = {
   },
   notifications: { enable: 'تفعيل الإشعارات' },
   errors: {
+    not_participant: 'أنت لست طرفًا في هذه المهمة.', description_too_short: 'صف المشكلة ببضع كلمات (10 أحرف على الأقل).', complaint_already_open: 'لديك بلاغ مفتوح بالفعل على هذه المهمة.',
     file_too_large: 'الملف كبير جدًا (10 ميغابايت كحد أقصى).',
     email_send_failed: 'تعذّر إرسال البريد الإلكتروني حاليًا. حاول بعد بضع دقائق.', rate_limited: 'محاولات كثيرة. انتظر دقيقة ثم حاول مجددًا.', invalid_phone: 'رقم هاتف غير صالح.', sms_unavailable: 'الدخول عبر الرسائل القصيرة غير متاح بعد. استخدم بريدك الإلكتروني.',
     unknown: 'حدث خطأ. حاول مرة أخرى.', network: 'تعذّر الاتصال. تحقق من الشبكة.',

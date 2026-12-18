@@ -14,6 +14,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         <Link href="/verifications">Vérifications</Link>
         <Link href="/missions">Missions</Link>
         <Link href="/disputes">Litiges</Link>
+        <Link href="/complaints">Signalements</Link>
         <Link href="/users">Utilisateurs</Link>
         <Link href="/services">Services</Link>
         <Link href="/settings">Paramètres</Link>

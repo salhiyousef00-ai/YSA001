@@ -61,3 +61,7 @@ export async function signOut() {
   await supabase.auth.signOut();
   redirect('/login');
 }
+
+export async function updateComplaint(f: FormData) {
+  await rpc('admin_update_complaint', { p_complaint: str(f, 'complaint'), p_status: str(f, 'status'), p_note: str(f, 'note') || null }, '/complaints');
+}

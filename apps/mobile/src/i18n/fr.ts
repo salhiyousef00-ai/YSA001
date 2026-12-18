@@ -73,6 +73,17 @@ const fr = {
     addMilestone: 'Ajouter une étape', milestoneTitle: 'Intitulé de l’étape', amount: 'Montant (MAD)', total: 'Total',
     submit: 'Envoyer le devis', sent: 'Devis envoyé', withdraw: 'Retirer le devis', youReceive: 'Vous recevrez {{amount}} après commission ({{rate}} %).',
   },
+  complaint: {
+    cta: 'Signaler un problème', title: 'Signaler un problème',
+    intro: 'Décrivez ce qui s’est passé. Votre signalement est confidentiel : seule l’équipe Wasla le lit, la personne concernée n’y a pas accès.',
+    category: 'Type de problème', description: 'Que s’est-il passé ?', descriptionPlaceholder: 'Dates, faits, messages concernés… (10 caractères minimum)',
+    submit: 'Envoyer le signalement', sent: 'Signalement envoyé. Notre équipe l’examine et vous tiendra informé de sa décision.',
+    urgent: 'En cas de menace ou de danger immédiat, contactez d’abord les autorités (police : 19).',
+    mine: 'Mes signalements', none: 'Aucun signalement.', adminNote: 'Réponse de l’équipe : {{note}}',
+    categories: { service_quality: 'Qualité du service', delay_absence: 'Retard ou absence', behavior: 'Comportement',
+      off_platform_payment: 'Paiement demandé hors de l’app', fraud: 'Fraude ou fausse preuve', other: 'Autre' },
+    status: { new: 'Reçu', in_review: 'En examen', resolved: 'Traité', dismissed: 'Classé' },
+  },
   mission: {
     title: 'Mission', milestones: 'Étapes', fund: 'Déposer {{amount}}', fundConfirm: 'Déposer {{amount}} en séquestre ? Le montant ne sera versé au prestataire qu’après votre validation.',
     approve: 'Valider et libérer', approveConfirm: 'Valider cette étape libère {{amount}} au prestataire. Cette action est définitive.',
@@ -138,6 +149,7 @@ const fr = {
   },
   notifications: { enable: 'Activer les notifications' },
   errors: {
+    not_participant: 'Vous ne participez pas à cette mission.', description_too_short: 'Décrivez le problème en quelques mots (10 caractères minimum).', complaint_already_open: 'Vous avez déjà un signalement en cours sur cette mission.',
     file_too_large: 'Fichier trop volumineux (10 Mo maximum).',
     email_send_failed: 'Impossible d’envoyer l’e-mail pour le moment. Réessayez dans quelques minutes.', rate_limited: 'Trop de tentatives. Patientez une minute avant de réessayer.', invalid_phone: 'Numéro de téléphone invalide.', sms_unavailable: 'La connexion par SMS n’est pas encore disponible. Utilisez votre e-mail.',
     unknown: 'Une erreur est survenue. Réessayez.', network: 'Connexion impossible. Vérifiez votre réseau.',

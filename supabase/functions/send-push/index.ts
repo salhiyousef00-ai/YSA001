@@ -12,6 +12,7 @@ const TEXTS: Record<string, Record<Locale, [string, string]>> = {
   new_message: { fr: ['Nouveau message', ''], ar: ['رسالة جديدة', ''], en: ['New message', ''] },
   verification_update: { fr: ['Vérification', 'Le statut de votre vérification a changé.'], ar: ['التوثيق', 'تغيّرت حالة توثيقك.'], en: ['Verification', 'Your verification status changed.'] },
   dispute_update: { fr: ['Litige', 'Un litige a été mis à jour sur votre mission.'], ar: ['نزاع', 'تم تحديث نزاع في مهمتك.'], en: ['Dispute', 'A dispute was updated on your job.'] },
+  complaint_update: { fr: ['Signalement', 'Votre signalement a été mis à jour par l’équipe Wasla.'], ar: ['بلاغ', 'تم تحديث بلاغك من طرف فريق وصلة.'], en: ['Report', 'Your report was updated by the Wasla team.'] },
   mission_cancelled: { fr: ['Mission annulée', 'Une mission a été annulée.'], ar: ['تم إلغاء المهمة', 'تم إلغاء مهمة.'], en: ['Job cancelled', 'A job was cancelled.'] },
 };
 

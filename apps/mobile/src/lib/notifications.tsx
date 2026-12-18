@@ -37,6 +37,7 @@ export function routeForNotification(type: string, data: Record<string, unknown>
     case 'new_message': return mission ? `/mission/${mission}/chat` : null;
     case 'new_quote': return request ? `/request/${request}` : null;
     case 'verification_update': return '/verification';
+    case 'complaint_update': return mission ? `/mission/${mission}/complaint` : null;
     default: return mission ? `/mission/${mission}` : null;
   }
 }

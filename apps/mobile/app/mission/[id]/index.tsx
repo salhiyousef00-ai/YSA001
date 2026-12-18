@@ -178,6 +178,7 @@ export default function MissionDetail() {
         <Button variant="ghost" title={t('mission.cancel')} loading={busy === 'cancel'}
           onPress={() => confirm(t('mission.cancel'), t('mission.cancelConfirm'), () => void rpc('cancel', 'cancel_mission', { p_mission: m.id }))} />
       ) : null}
+      <Button variant="ghost" icon="flag-outline" title={t('complaint.cta')} onPress={() => router.push(`/mission/${m.id}/complaint`)} />
       <Body muted small style={{ color: colors.textMuted }}>{t('wallet.simulated')}</Body>
     </Screen>
   );

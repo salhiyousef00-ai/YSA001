@@ -75,6 +75,17 @@ const en: Translation = {
     addMilestone: 'Add a milestone', milestoneTitle: 'Milestone title', amount: 'Amount (MAD)', total: 'Total',
     submit: 'Send quote', sent: 'Quote sent', withdraw: 'Withdraw quote', youReceive: 'You will receive {{amount}} after fees ({{rate}}%).',
   },
+  complaint: {
+    cta: 'Report a problem', title: 'Report a problem',
+    intro: 'Describe what happened. Your report is confidential: only the Wasla team reads it; the other person cannot see it.',
+    category: 'Type of problem', description: 'What happened?', descriptionPlaceholder: 'Dates, facts, related messages… (10 characters minimum)',
+    submit: 'Send report', sent: 'Report sent. Our team will review it and let you know the outcome.',
+    urgent: 'If you are threatened or in immediate danger, contact the authorities first.',
+    mine: 'My reports', none: 'No reports.', adminNote: 'Team response: {{note}}',
+    categories: { service_quality: 'Service quality', delay_absence: 'Delay or no-show', behavior: 'Behaviour',
+      off_platform_payment: 'Payment requested outside the app', fraud: 'Fraud or fake proof', other: 'Other' },
+    status: { new: 'Received', in_review: 'Under review', resolved: 'Handled', dismissed: 'Closed' },
+  },
   mission: {
     title: 'Job', milestones: 'Milestones', fund: 'Deposit {{amount}}', fundConfirm: 'Deposit {{amount}} into escrow? It will only be paid to the provider after you approve.',
     approve: 'Approve and release', approveConfirm: 'Approving releases {{amount}} to the provider. This cannot be undone.',
@@ -140,6 +151,7 @@ const en: Translation = {
   },
   notifications: { enable: 'Enable notifications' },
   errors: {
+    not_participant: 'You are not part of this job.', description_too_short: 'Please describe the problem (10 characters minimum).', complaint_already_open: 'You already have an open report on this job.',
     file_too_large: 'File too large (10 MB maximum).',
     email_send_failed: 'We could not send the email right now. Please try again in a few minutes.', rate_limited: 'Too many attempts. Please wait a minute and try again.', invalid_phone: 'Invalid phone number.', sms_unavailable: 'SMS sign-in is not available yet. Please use your email.',
     unknown: 'Something went wrong. Please try again.', network: 'Cannot connect. Check your network.',
