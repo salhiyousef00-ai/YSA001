@@ -114,6 +114,7 @@ const fr = {
       cin_front: 'CIN — recto', cin_back: 'CIN — verso', selfie: 'Selfie avec votre CIN', anthropometric: 'Fiche anthropométrique',
       legal_status: 'Statut auto-entrepreneur ou ICE', diploma: 'Diplômes', insurance: 'Attestation d’assurance',
     },
+    pickPdf: 'Importer un PDF', permissionDenied: 'Accès refusé. Autorisez l’accès dans les Réglages de votre téléphone.', openSettings: 'Ouvrir les Réglages', uploaded: 'Document envoyé.',
     takePhoto: 'Prendre une photo', pickFile: 'Choisir une image', replace: 'Remplacer',
     submit: 'Envoyer pour vérification', submitted: 'Dossier envoyé. Vous serez notifié dès la décision.',
     rejectedReason: 'Motif : {{reason}}',
@@ -137,6 +138,7 @@ const fr = {
   },
   notifications: { enable: 'Activer les notifications' },
   errors: {
+    file_too_large: 'Fichier trop volumineux (10 Mo maximum).',
     email_send_failed: 'Impossible d’envoyer l’e-mail pour le moment. Réessayez dans quelques minutes.', rate_limited: 'Trop de tentatives. Patientez une minute avant de réessayer.', invalid_phone: 'Numéro de téléphone invalide.', sms_unavailable: 'La connexion par SMS n’est pas encore disponible. Utilisez votre e-mail.',
     unknown: 'Une erreur est survenue. Réessayez.', network: 'Connexion impossible. Vérifiez votre réseau.',
     not_owner: 'Action non autorisée.', not_provider: 'Action réservée au prestataire.', account_inactive: 'Compte suspendu ou supprimé.',

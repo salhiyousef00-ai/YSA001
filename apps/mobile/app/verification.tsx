@@ -1,15 +1,16 @@
 import { Ionicons } from '@expo/vector-icons';
+import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
 import { Stack } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Linking, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { DOC_TYPES, REQUIRED_DOC_TYPES, type DocType, type VerificationDocument } from '@wasla/shared';
 import { Banner, Body, Button, Card, H2, IconTile, Pill, Row, Screen } from '@/components/ui';
 import { VerificationPill } from '@/components/status';
 import { must, useAsync } from '@/hooks/useAsync';
 import { uploadFile } from '@/lib/storage';
-import { errorKey, supabase } from '@/lib/supabase';
+import { errorDetail, errorKey, supabase } from '@/lib/supabase';
 import { useMe } from '@/providers/AuthProvider';
 import { colors, space } from '@/theme';
 
@@ -18,6 +19,8 @@ export default function VerificationScreen() {
   const { uid, providerProfile, refresh } = useMe();
   const [busy, setBusy] = useState<DocType | 'submit' | null>(null);
   const [message, setMessage] = useState<{ tone: 'success' | 'danger'; text: string } | null>(null);
+  // Message affiché DANS la carte du document concerné (visible sans faire défiler)
+  const [docMsg, setDocMsg] = useState<{ type: DocType; tone: 'success' | 'danger'; text: string; settings?: boolean } | null>(null);
 
   const { data: docs, reload } = useAsync(() => must(
     supabase.from('verification_documents').select('*').eq('provider_id', uid).order('created_at', { ascending: false }),
@@ -27,15 +30,27 @@ export default function VerificationScreen() {
   const status = providerProfile?.verification_status ?? 'pending';
   const locked = status === 'verified' || status === 'suspended';
 
-  const add = async (type: DocType, source: 'camera' | 'library') => {
-    setMessage(null);
-    const perm = source === 'camera' ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!perm.granted) return;
-    const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 0.7, allowsEditing: false,
-      cameraType: type === 'selfie' ? ImagePicker.CameraType.front : ImagePicker.CameraType.back };
-    const res = source === 'camera' ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
-    const asset = res.canceled ? null : res.assets[0];
-    if (!asset) return;
+  const add = async (type: DocType, source: 'camera' | 'library' | 'file') => {
+    setMessage(null); setDocMsg(null);
+    let uri: string | undefined; let mime = 'image/jpeg';
+    if (source === 'file') {
+      const res = await DocumentPicker.getDocumentAsync({ type: ['application/pdf', 'image/jpeg', 'image/png'], copyToCacheDirectory: true });
+      const f = res.canceled ? null : res.assets[0];
+      if (!f) return;
+      if ((f.size ?? 0) > 10 * 1024 * 1024) { setDocMsg({ type, tone: 'danger', text: t('errors.file_too_large') }); return; }
+      uri = f.uri; mime = f.mimeType ?? (f.name?.toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'image/jpeg');
+    } else {
+      const perm = source === 'camera' ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!perm.granted) { setDocMsg({ type, tone: 'danger', text: t('verification.permissionDenied'), settings: true }); return; }
+      const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 0.7, allowsEditing: false,
+        // force un JPEG compatible (les photos iPhone sont souvent en HEIC)
+        preferredAssetRepresentationMode: ImagePicker.UIImagePickerPreferredAssetRepresentationMode.Compatible,
+        cameraType: type === 'selfie' ? ImagePicker.CameraType.front : ImagePicker.CameraType.back };
+      const res = source === 'camera' ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
+      const asset = res.canceled ? null : res.assets[0];
+      if (!asset) return;
+      uri = asset.uri; mime = asset.mimeType ?? 'image/jpeg';
+    }
     setBusy(type);
     try {
       // remplace un document en attente du même type
@@ -44,12 +59,15 @@ export default function VerificationScreen() {
         await supabase.from('verification_documents').delete().eq('id', prev.id);
         await supabase.storage.from('verification').remove([prev.storage_path]);
       }
-      const path = await uploadFile('verification', uid, asset.uri, asset.mimeType ?? 'image/jpeg', `${type}-${Date.now()}`);
+      const path = await uploadFile('verification', uid, uri, mime, `${type}-${Date.now()}`);
       const { error } = await supabase.from('verification_documents').insert({ provider_id: uid, doc_type: type, storage_path: path });
       if (error) throw error;
+      setDocMsg({ type, tone: 'success', text: t('verification.uploaded') });
       await reload();
     } catch (e) {
-      setMessage({ tone: 'danger', text: t(`errors.${errorKey(e)}` as never, { defaultValue: t('errors.unknown') }) });
+      const key = errorKey(e);
+      const text = t(`errors.${key}` as never, { defaultValue: t('errors.unknown') });
+      setDocMsg({ type, tone: 'danger', text: text === t('errors.unknown') ? `${text}\n${errorDetail(e)}` : text });
     } finally { setBusy(null); }
   };
 
@@ -89,14 +107,25 @@ export default function VerificationScreen() {
             </Row>
             {d?.status === 'rejected' && d.note ? <Body small style={{ color: colors.danger }}>{d.note}</Body> : null}
             {!locked && d?.status !== 'approved' ? (
-              <Row style={{ gap: space.sm }}>
-                <Button style={{ flex: 1 }} variant="secondary" icon="camera-outline" title={t('verification.takePhoto')}
+              <View style={{ gap: space.sm }}>
+                <Button variant="secondary" icon="camera-outline" title={t('verification.takePhoto')}
                   loading={busy === type} onPress={() => void add(type, 'camera')} />
                 {type !== 'selfie' ? (
-                  <Button style={{ flex: 1 }} variant="ghost" icon="image-outline" title={t('verification.pickFile')}
-                    disabled={busy === type} onPress={() => void add(type, 'library')} />
+                  <Row style={{ gap: space.sm, flexWrap: 'nowrap' }}>
+                    <Button style={{ flex: 1 }} variant="ghost" icon="image-outline" title={t('verification.pickFile')}
+                      disabled={busy === type} onPress={() => void add(type, 'library')} />
+                    <Button style={{ flex: 1 }} variant="ghost" icon="document-attach-outline" title={t('verification.pickPdf')}
+                      disabled={busy === type} onPress={() => void add(type, 'file')} />
+                  </Row>
                 ) : null}
-              </Row>
+              </View>
+            ) : null}
+            {docMsg?.type === type ? (
+              <Banner tone={docMsg.tone} icon={docMsg.tone === 'success' ? 'checkmark-circle' : 'alert-circle'}
+                action={docMsg.settings ? <Button variant="secondary" title={t('verification.openSettings')}
+                  onPress={() => void Linking.openSettings()} style={{ alignSelf: 'flex-start' }} /> : undefined}>
+                {docMsg.text}
+              </Banner>
             ) : null}
           </Card>
         );

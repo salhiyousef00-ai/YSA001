@@ -116,6 +116,7 @@ const ar: Translation = {
       cin_front: 'البطاقة الوطنية — الوجه', cin_back: 'البطاقة الوطنية — الظهر', selfie: 'صورة شخصية مع البطاقة', anthropometric: 'البطاقة الأنثروبومترية',
       legal_status: 'وضعية المقاول الذاتي أو ICE', diploma: 'الشهادات', insurance: 'شهادة التأمين',
     },
+    pickPdf: 'استيراد ملف PDF', permissionDenied: 'تم رفض الوصول. اسمح به من إعدادات هاتفك.', openSettings: 'فتح الإعدادات', uploaded: 'تم إرسال الوثيقة.',
     takePhoto: 'التقاط صورة', pickFile: 'اختيار صورة', replace: 'استبدال',
     submit: 'إرسال للتوثيق', submitted: 'تم إرسال الملف. سيتم إشعارك بالقرار.',
     rejectedReason: 'السبب: {{reason}}',
@@ -139,6 +140,7 @@ const ar: Translation = {
   },
   notifications: { enable: 'تفعيل الإشعارات' },
   errors: {
+    file_too_large: 'الملف كبير جدًا (10 ميغابايت كحد أقصى).',
     email_send_failed: 'تعذّر إرسال البريد الإلكتروني حاليًا. حاول بعد بضع دقائق.', rate_limited: 'محاولات كثيرة. انتظر دقيقة ثم حاول مجددًا.', invalid_phone: 'رقم هاتف غير صالح.', sms_unavailable: 'الدخول عبر الرسائل القصيرة غير متاح بعد. استخدم بريدك الإلكتروني.',
     unknown: 'حدث خطأ. حاول مرة أخرى.', network: 'تعذّر الاتصال. تحقق من الشبكة.',
     not_owner: 'إجراء غير مسموح.', not_provider: 'هذا الإجراء خاص بمقدم الخدمة.', account_inactive: 'الحساب موقوف أو محذوف.',

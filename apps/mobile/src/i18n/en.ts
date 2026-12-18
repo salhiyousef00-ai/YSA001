@@ -116,6 +116,7 @@ const en: Translation = {
       cin_front: 'National ID — front', cin_back: 'National ID — back', selfie: 'Selfie holding your ID', anthropometric: 'Criminal record extract',
       legal_status: 'Self-employed status or ICE', diploma: 'Diplomas', insurance: 'Insurance certificate',
     },
+    pickPdf: 'Import a PDF', permissionDenied: 'Access denied. Allow access in your phone Settings.', openSettings: 'Open Settings', uploaded: 'Document uploaded.',
     takePhoto: 'Take a photo', pickFile: 'Choose an image', replace: 'Replace',
     submit: 'Submit for verification', submitted: 'Submitted. You will be notified of the decision.',
     rejectedReason: 'Reason: {{reason}}',
@@ -139,6 +140,7 @@ const en: Translation = {
   },
   notifications: { enable: 'Enable notifications' },
   errors: {
+    file_too_large: 'File too large (10 MB maximum).',
     email_send_failed: 'We could not send the email right now. Please try again in a few minutes.', rate_limited: 'Too many attempts. Please wait a minute and try again.', invalid_phone: 'Invalid phone number.', sms_unavailable: 'SMS sign-in is not available yet. Please use your email.',
     unknown: 'Something went wrong. Please try again.', network: 'Cannot connect. Check your network.',
     not_owner: 'Action not allowed.', not_provider: 'Only the provider can do this.', account_inactive: 'Account suspended or deleted.',
