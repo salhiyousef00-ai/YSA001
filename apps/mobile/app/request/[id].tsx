@@ -4,7 +4,7 @@ import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { PublicProviderProfile, Quote, ServiceRequest } from '@wasla/shared';
-import { Banner, Body, Button, Card, Divider, Empty, ErrorState, H2, Loading, Money, Row, Screen, Title } from '@/components/ui';
+import { Avatar, Banner, Body, Button, Card, Divider, Empty, ErrorState, H2, HighlightCard, IconTile, Loading, Money, Row, Screen, SectionCard, type IconName } from '@/components/ui';
 import { MissionStatusPill, QuoteStatusPill } from '@/components/status';
 import { ProviderBadges } from '@/components/Badges';
 import { Stars } from '@/components/Stars';
@@ -15,13 +15,14 @@ import { errorKey, supabase } from '@/lib/supabase';
 import { confirmDialog } from '@/lib/dialog';
 import { useMe } from '@/providers/AuthProvider';
 import { useRefData } from '@/providers/RefDataProvider';
-import { radius, space } from '@/theme';
+import { Text } from 'react-native';
+import { colors, font, radius, space } from '@/theme';
 
 export default function RequestDetail() {
   const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { uid, profile } = useMe();
-  const { serviceName, cityName } = useRefData();
+  const { serviceName, serviceIcon, cityName } = useRefData();
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const isClient = profile.role === 'client';
@@ -63,13 +64,19 @@ export default function RequestDetail() {
   return (
     <Screen refreshing={loading} onRefresh={reload}>
       <Stack.Screen options={{ title: serviceName(r.service_id) }} />
-      <MissionStatusPill status={r.status} />
-      <Title sub={`${serviceName(r.service_id)} · ${cityName(r.city_id)}`}>{r.title}</Title>
+      <HighlightCard>
+        <MissionStatusPill status={r.status} />
+        <Text accessibilityRole="header" style={[font.title, { color: colors.onPrimary }]}>{r.title}</Text>
+        <Body style={{ color: 'rgba(255,255,255,0.85)' }}>{serviceName(r.service_id)} · {cityName(r.city_id)}</Body>
+        <Row style={{ justifyContent: 'space-between', marginTop: space.sm }}>
+          <Body small style={{ color: 'rgba(255,255,255,0.8)' }}>{fmtDate(r.start_date)} → {fmtDate(r.end_date)}</Body>
+          {r.budget_cents ? <Money cents={r.budget_cents} size="h3" color={colors.onPrimary} /> : null}
+        </Row>
+      </HighlightCard>
       <Card>
-        {r.description ? <Body>{r.description}</Body> : null}
-        <Row style={{ justifyContent: 'space-between' }}>
-          <Body muted small>{fmtDate(r.start_date)} → {fmtDate(r.end_date)}</Body>
-          {r.budget_cents ? <Money cents={r.budget_cents} /> : null}
+        <Row gap={space.md} style={{ flexWrap: 'nowrap', alignItems: 'flex-start' }}>
+          <IconTile icon={serviceIcon(r.service_id) as IconName} />
+          <View style={{ flex: 1 }}>{r.description ? <Body>{r.description}</Body> : <Body muted>—</Body>}</View>
         </Row>
         {photoUrls.length ? (
           <Row>{photoUrls.map((u) => <Image key={u} source={{ uri: u }} style={{ width: 96, height: 96, borderRadius: radius.sm }} accessibilityIgnoresInvertColors />)}</Row>
@@ -91,22 +98,28 @@ export default function RequestDetail() {
                 const p = providers.find((x) => x.user_id === q.provider_id);
                 return (
                   <Card key={q.id}>
-                    <Row style={{ justifyContent: 'space-between' }}>
-                      <H2>{p?.full_name ?? '—'}</H2>
+                    <Row gap={space.md} style={{ flexWrap: 'nowrap' }}>
+                      <Avatar name={p?.full_name} size={48} />
+                      <View style={{ flex: 1, gap: 2 }}>
+                        <Text style={[font.h3, { color: colors.text }]}>{p?.full_name ?? '—'}</Text>
+                        {p ? <Row gap={4}><Stars value={Number(p.rating_avg ?? 0)} /><Body muted small>({p.rating_count})</Body></Row> : null}
+                      </View>
                       <QuoteStatusPill status={q.status} />
                     </Row>
-                    {p ? <Row><Stars value={Number(p.rating_avg ?? 0)} /><Body muted small>({p.rating_count})</Body></Row> : null}
                     {p ? <ProviderBadges p={p} /> : null}
                     {q.message ? <Body>{q.message}</Body> : null}
                     <Divider />
                     {q.proposed_milestones.map((m, i) => (
-                      <Row key={i} style={{ justifyContent: 'space-between' }}>
-                        <Body small>{i + 1}. {m.title}</Body><Money cents={m.amount_cents} muted />
+                      <Row key={i} gap={space.md} style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
+                        <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
+                          <Text style={[font.caption, { color: colors.primary, fontWeight: '700' }]}>{i + 1}</Text>
+                        </View>
+                        <Body small style={{ flex: 1 }}>{m.title}</Body><Money cents={m.amount_cents} muted />
                       </Row>
                     ))}
-                    <Row style={{ justifyContent: 'space-between' }}>
+                    <View style={{ backgroundColor: colors.surfaceAlt, borderRadius: radius.md, padding: space.md, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                       <Body style={{ fontWeight: '700' }}>{t('quote.total')}</Body><Money cents={q.total_cents} size="h3" />
-                    </Row>
+                    </View>
                     <View style={{ gap: space.sm }}>
                       {p ? <Button variant="ghost" title={t('request.viewProfile')} onPress={() => router.push(`/provider/${q.provider_id}`)} /> : null}
                       {q.status === 'pending' && r.status === 'quoted' ? (
@@ -124,14 +137,13 @@ export default function RequestDetail() {
       ) : (
         <>
           {myQuote ? (
-            <Card>
-              <Row style={{ justifyContent: 'space-between' }}><H2>{t('request.yourQuote')}</H2><QuoteStatusPill status={myQuote.status} /></Row>
-              <Money cents={myQuote.total_cents} size="h3" />
+            <SectionCard title={t('request.yourQuote')} icon="pricetag-outline" action={<QuoteStatusPill status={myQuote.status} />}>
+              <Money cents={myQuote.total_cents} size="amount" />
               {myQuote.status === 'pending' ? (
                 <Button variant="danger" title={t('quote.withdraw')} loading={busy === 'withdraw'}
                   onPress={() => void run('withdraw', () => supabase.rpc('withdraw_quote', { p_quote: myQuote.id }))} />
               ) : null}
-            </Card>
+            </SectionCard>
           ) : null}
           {['open', 'quoted'].includes(r.status) && (!myQuote || ['pending', 'withdrawn'].includes(myQuote.status)) ? (
             <Button icon="create-outline" title={t('request.makeQuote')} onPress={() => router.push(`/quote/${r.id}`)} />

@@ -137,6 +137,91 @@ export function Card({ children, onPress, style, accessibilityLabel }: {
   );
 }
 
+/** Pastille d'icône colorée */
+export function IconTile({ icon, tone = 'primary', size = 44 }: { icon: IconName; tone?: Tone; size?: number }) {
+  const c = toneColors[tone];
+  return (
+    <View style={{ width: size, height: size, borderRadius: size * 0.3, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center' }}>
+      <Ionicons name={icon} size={size * 0.48} color={c.fg} />
+    </View>
+  );
+}
+
+/** Avatar à initiales */
+export function Avatar({ name, size = 56, light }: { name?: string | null; size?: number; light?: boolean }) {
+  const initials = (name ?? '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('') || '?';
+  return (
+    <View style={{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center',
+      backgroundColor: light ? 'rgba(255,255,255,0.18)' : colors.primarySoft }}>
+      <Text style={{ fontSize: size * 0.38, fontWeight: '800', color: light ? colors.onPrimary : colors.primary }}>{initials}</Text>
+    </View>
+  );
+}
+
+/** En-tête de page : titre, sous-titre et action éventuelle */
+export function PageHeader({ title, subtitle, action }: { title: ReactNode; subtitle?: ReactNode; action?: ReactNode }) {
+  return (
+    <View style={{ gap: space.md }}>
+      <Title sub={subtitle}>{title}</Title>
+      {action}
+    </View>
+  );
+}
+
+/** Carte mise en avant (fond émeraude), pour les montants et résumés */
+export function HighlightCard({ children, style }: { children: ReactNode; style?: ViewStyle }) {
+  return (
+    <View style={[styles.hero, { gap: space.sm }, style]}>
+      <Motif size={200} style={{ position: 'absolute', top: -60, end: -50 }} />
+      {children}
+    </View>
+  );
+}
+
+/** Carte de section avec titre et icône */
+export function SectionCard({ title, icon, action, children, style }: {
+  title?: ReactNode; icon?: IconName; action?: ReactNode; children: ReactNode; style?: ViewStyle;
+}) {
+  return (
+    <View style={[styles.card, { gap: space.md }, style]}>
+      {title ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+          {icon ? <Ionicons name={icon} size={20} color={colors.primary} /> : null}
+          <Text accessibilityRole="header" style={[font.h3, { color: colors.text, flex: 1 }]}>{title}</Text>
+          {action}
+        </View>
+      ) : null}
+      {children}
+    </View>
+  );
+}
+
+/** Carte d'élément de liste : icône, titre, sous-titre, pied */
+export function ItemCard({ icon, tone = 'primary', title, subtitle, top, footer, children, onPress, accent }: {
+  icon?: IconName; tone?: Tone; title: ReactNode; subtitle?: ReactNode; top?: ReactNode; footer?: ReactNode;
+  children?: ReactNode; onPress?: () => void; accent?: string;
+}) {
+  return (
+    <Card onPress={onPress} accessibilityLabel={typeof title === 'string' ? title : undefined}
+      style={accent ? { borderStartWidth: 4, borderStartColor: accent } : undefined}>
+      {top}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+        {icon ? <IconTile icon={icon} tone={tone} size={52} /> : null}
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={[font.h3, { color: colors.text }]} numberOfLines={2}>{title}</Text>
+          {subtitle ? <Text style={[font.small, { color: colors.textMuted }]} numberOfLines={2}>{subtitle}</Text> : null}
+        </View>
+        {onPress ? <Ionicons name="chevron-forward" size={20} color={colors.textMuted} /> : null}
+      </View>
+      {children}
+      {footer ? <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm, marginTop: space.xs, flexWrap: 'wrap' }}>{footer}</View> : null}
+    </Card>
+  );
+}
+
+/** Style d'une carte sélectionnable (choix de service, de rôle…) */
+export const selectedCardStyle: ViewStyle = { borderWidth: 2, borderColor: colors.primary, backgroundColor: '#F4FAF6' };
+
 export function Field({ label, hint, error, ...props }: TextInputProps & { label: string; hint?: string; error?: string | null }) {
   return (
     <View style={{ gap: space.xs }}>

@@ -38,6 +38,11 @@ const ar: Translation = {
     experienceYears: 'سنوات الخبرة', finish: 'إنهاء', pickAtLeastOne: 'اختر عنصرًا واحدًا على الأقل.',
   },
   tabs: { home: 'الرئيسية', requests: 'الطلبات', jobs: 'الفرص', missions: 'المهام', wallet: 'المدفوعات', profile: 'الحساب' },
+  pages: {
+    walletSub: 'الضمان والمدفوعات في الوقت الفعلي.', jobsSub: 'الطلبات المفتوحة في مدنك وخدماتك.',
+    requestsSub: 'طلباتك والعروض المستلمة.', account: 'الحساب', settings: 'الإعدادات', dangerZone: 'منطقة حساسة',
+    roleClient: 'عميل', roleProvider: 'مقدم خدمة', quotesCount: '{{count}} عروض', budget: 'الميزانية', you: 'أنت',
+  },
   home: {
     hello: 'مرحبًا {{name}}', newRequest: 'طلب جديد', activeMissions: 'المهام الجارية',
     noMissions: 'لا توجد مهام جارية. أنشئ طلبًا لتلقي عروض من مقدمي خدمات موثَّقين.',

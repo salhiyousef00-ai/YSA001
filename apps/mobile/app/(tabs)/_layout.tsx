@@ -19,12 +19,12 @@ export default function TabsLayout() {
   return (
     <Tabs screenOptions={{
       tabBarActiveTintColor: colors.primary, tabBarInactiveTintColor: colors.textMuted,
-      headerTintColor: colors.text, headerStyle: { backgroundColor: colors.bg }, headerShadowVisible: false,
+      headerShown: false, headerTintColor: colors.text, headerStyle: { backgroundColor: colors.bg }, headerShadowVisible: false,
       headerTitleStyle: { fontWeight: '700', fontSize: 18 }, sceneStyle: { backgroundColor: colors.bg },
       tabBarStyle: { backgroundColor: colors.surface, borderTopWidth: 0, height: 68, paddingTop: 8, paddingBottom: 10, ...shadow.bar },
       tabBarLabelStyle: { fontSize: 12, fontWeight: '600' },
     }}>
-      <Tabs.Screen name="index" options={{ title: t('tabs.home'), tabBarIcon: icon('home'), headerShown: false }} />
+      <Tabs.Screen name="index" options={{ title: t('tabs.home'), tabBarIcon: icon('home') }} />
       <Tabs.Screen name="requests" options={{ title: t('tabs.requests'), tabBarIcon: icon('document-text'), href: isProvider ? null : undefined }} />
       <Tabs.Screen name="jobs" options={{ title: t('tabs.jobs'), tabBarIcon: icon('briefcase'), href: isProvider ? undefined : null }} />
       <Tabs.Screen name="wallet" options={{ title: t('tabs.wallet'), tabBarIcon: icon('wallet') }} />

@@ -2,7 +2,9 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import type { PublicProviderProfile, Review } from '@wasla/shared';
 import { formatMAD } from '@wasla/shared';
-import { Body, Card, Divider, Empty, ErrorState, H2, Loading, Pill, Row, Screen, Title } from '@/components/ui';
+import { Avatar, Body, Card, Divider, Empty, ErrorState, H2, HighlightCard, Loading, Pill, Row, Screen, SectionCard } from '@/components/ui';
+import { Text, View } from 'react-native';
+import { colors, font, space } from '@/theme';
 import { ProviderBadges } from '@/components/Badges';
 import { Stars } from '@/components/Stars';
 import { must, useAsync } from '@/hooks/useAsync';
@@ -29,18 +31,22 @@ export default function ProviderPublicProfile() {
   return (
     <Screen onRefresh={reload} refreshing={loading}>
       <Stack.Screen options={{ title: p.full_name ?? '' }} />
-      <Title>{p.full_name}</Title>
-      <Row>
-        <Stars value={Number(p.rating_avg ?? 0)} />
-        <Body muted small>{p.rating_avg ? `${Number(p.rating_avg).toFixed(1)} · ${p.rating_count}` : '—'}</Body>
-      </Row>
+      <HighlightCard>
+        <Row gap={space.lg} style={{ flexWrap: 'nowrap' }}>
+          <Avatar name={p.full_name} size={72} light />
+          <View style={{ flex: 1, gap: 4 }}>
+            <Text accessibilityRole="header" style={[font.h2, { color: colors.onPrimary }]}>{p.full_name}</Text>
+            <Row gap={6}>
+              <Stars value={Number(p.rating_avg ?? 0)} />
+              <Body small style={{ color: 'rgba(255,255,255,0.85)' }}>{p.rating_avg ? `${Number(p.rating_avg).toFixed(1)} · ${p.rating_count}` : '—'}</Body>
+            </Row>
+            <Body small style={{ color: colors.accentSoft }}>{t('badges.experience', { count: p.experience_years })}</Body>
+          </View>
+        </Row>
+      </HighlightCard>
       <ProviderBadges p={p} />
-      <Card>
-        <Body muted small>{t('badges.experience', { count: p.experience_years })}</Body>
-        <Body>{p.bio}</Body>
-      </Card>
-      <Card>
-        <H2>{t('onboarding.servicesOffered')}</H2>
+      {p.bio ? <Card><Body>{p.bio}</Body></Card> : null}
+      <SectionCard title={t('onboarding.servicesOffered')} icon="construct-outline">
         {p.services.map((s) => (
           <Row key={s.service_id} style={{ justifyContent: 'space-between' }}>
             <Body>{serviceName(s.service_id)}</Body>
@@ -50,9 +56,9 @@ export default function ProviderPublicProfile() {
           </Row>
         ))}
         <Divider />
-        <H2>{t('onboarding.citiesCovered')}</H2>
-        <Row>{p.city_ids.map((c) => <Pill key={c} label={cityName(c)} />)}</Row>
-      </Card>
+        <Text style={[font.h3, { color: colors.text }]}>{t('onboarding.citiesCovered')}</Text>
+        <Row>{p.city_ids.map((c) => <Pill key={c} tone="primary" icon="location-outline" label={cityName(c)} />)}</Row>
+      </SectionCard>
       <H2>{t('review.title')}</H2>
       {(data?.reviews ?? []).length === 0 ? <Empty icon="chatbubble-outline" text={t('common.empty')} /> : null}
       {(data?.reviews ?? []).map((r) => (

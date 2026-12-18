@@ -1,17 +1,22 @@
+import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { Mission, Transaction } from '@wasla/shared';
-import { Banner, Body, Card, Divider, Empty, ErrorState, H2, ListItem, Money, Row, Screen, type IconName } from '@/components/ui';
+import { Banner, Body, Divider, Empty, ErrorState, HighlightCard, IconTile, ListItem, Money, PageHeader, Row, Screen, SectionCard, type IconName } from '@/components/ui';
 import { must, useAsync } from '@/hooks/useAsync';
 import { fmtDateTime } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
 import { summarize } from '@/lib/wallet';
 import { useMe } from '@/providers/AuthProvider';
+import { colors, space, type Tone } from '@/theme';
 
-const TX_ICON: Record<Transaction['type'], IconName> = {
-  deposit: 'lock-closed-outline', release: 'arrow-up-circle-outline', commission: 'pricetag-outline', refund: 'arrow-undo-outline',
+const TX_STYLE: Record<Transaction['type'], { icon: IconName; tone: Tone }> = {
+  deposit: { icon: 'lock-closed', tone: 'info' },
+  release: { icon: 'arrow-up-circle', tone: 'success' },
+  commission: { icon: 'pricetag', tone: 'neutral' },
+  refund: { icon: 'arrow-undo', tone: 'warning' },
 };
 
 export default function WalletTab() {
@@ -28,35 +33,44 @@ export default function WalletTab() {
 
   const visible = (data?.txs ?? []).filter((x) => role === 'client' || x.type !== 'commission');
   const s = summarize(data?.txs ?? [], role);
+  const light = { color: 'rgba(255,255,255,0.8)' };
 
   return (
-    <Screen refreshing={loading} onRefresh={reload}>
-      <Card>
-        <Row style={{ justifyContent: 'space-between' }}>
-          <View><Body muted small>{t('wallet.inEscrow')}</Body><Money cents={s.inEscrow} size="amount" /></View>
-          <View style={{ alignItems: 'flex-end' }}>
-            <Body muted small>{role === 'provider' ? t('wallet.earned') : t('wallet.released')}</Body>
-            <Money cents={role === 'provider' ? s.net : s.released} size="h3" />
+    <Screen refreshing={loading} onRefresh={reload} edges={['top', 'left', 'right']}>
+      <PageHeader title={t('wallet.title')} subtitle={t('pages.walletSub')} />
+      <HighlightCard>
+        <Row gap={6}><Ionicons name="lock-closed" size={14} color={colors.accentSoft} /><Body small style={{ color: colors.accentSoft }}>{t('wallet.inEscrow')}</Body></Row>
+        <Money cents={s.inEscrow} size="amount" color={colors.onPrimary} />
+        <Row gap={space.xl} style={{ marginTop: space.sm }}>
+          <View>
+            <Body small style={light}>{role === 'provider' ? t('wallet.earned') : t('wallet.released')}</Body>
+            <Money cents={role === 'provider' ? s.net : s.released} size="h3" color={colors.onPrimary} />
           </View>
+          {s.refunded ? (
+            <View>
+              <Body small style={light}>{t('wallet.refunded')}</Body>
+              <Money cents={s.refunded} size="h3" color={colors.onPrimary} />
+            </View>
+          ) : null}
         </Row>
-        {s.refunded ? <Body muted small>{t('wallet.refunded')} : {(s.refunded / 100).toFixed(2)} MAD</Body> : null}
-      </Card>
+      </HighlightCard>
       <Banner tone="info" icon="flask-outline">{t('wallet.simulated')}</Banner>
-      <H2>{t('wallet.history')}</H2>
       {error ? <ErrorState onRetry={reload} /> : null}
-      {!loading && visible.length === 0 ? <Empty icon="receipt-outline" text={t('wallet.none')} /> : null}
-      {visible.length ? (
-        <Card>
-          {visible.map((x, i) => (
+      <SectionCard title={t('wallet.history')} icon="receipt-outline">
+        {!loading && visible.length === 0 ? <Empty icon="receipt-outline" text={t('wallet.none')} /> : null}
+        {visible.map((x, i) => {
+          const st = TX_STYLE[x.type];
+          return (
             <View key={x.id}>
               {i > 0 ? <Divider /> : null}
-              <ListItem icon={TX_ICON[x.type]} title={t(`wallet.tx.${x.type}`)}
+              <ListItem title={t(`wallet.tx.${x.type}`)}
                 subtitle={`${data?.titles[x.mission_id] ?? ''} · ${fmtDateTime(x.created_at)}`}
-                right={<Money cents={x.amount_cents} />} onPress={() => router.push(`/mission/${x.mission_id}`)} />
+                right={<Row gap={space.md} style={{ flexWrap: 'nowrap' }}><IconTile icon={st.icon} tone={st.tone} size={32} /><Money cents={x.amount_cents} /></Row>}
+                onPress={() => router.push(`/mission/${x.mission_id}`)} />
             </View>
-          ))}
-        </Card>
-      ) : null}
+          );
+        })}
+      </SectionCard>
     </Screen>
   );
 }

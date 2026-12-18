@@ -11,7 +11,7 @@ import { Empty } from '@/components/ui';
 import { signedUrls, uploadFile } from '@/lib/storage';
 import { supabase } from '@/lib/supabase';
 import { useMe } from '@/providers/AuthProvider';
-import { colors, font, minTouch, radius, space } from '@/theme';
+import { colors, contentMaxWidth, font, minTouch, radius, shadow, space } from '@/theme';
 
 export default function Chat() {
   const { t } = useTranslation();
@@ -81,7 +81,7 @@ export default function Chat() {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
         <FlatList
           ref={list} data={messages} keyExtractor={(m) => m.id}
-          contentContainerStyle={{ padding: space.lg, gap: space.sm, flexGrow: 1 }}
+          contentContainerStyle={{ padding: space.lg, gap: space.sm, flexGrow: 1, width: '100%', maxWidth: contentMaxWidth, alignSelf: 'center' }}
           onContentSizeChange={() => list.current?.scrollToEnd({ animated: true })}
           ListEmptyComponent={<Empty icon="chatbubbles-outline" text={t('chat.empty')} />}
           renderItem={({ item: m }) => {
@@ -118,10 +118,10 @@ export default function Chat() {
 const styles = StyleSheet.create({
   bubble: { maxWidth: '80%', padding: space.md, borderRadius: radius.lg, gap: 4 },
   mine: { alignSelf: 'flex-end', backgroundColor: colors.primary, borderBottomEndRadius: 4 },
-  theirs: { alignSelf: 'flex-start', backgroundColor: colors.surface, borderBottomStartRadius: 4, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
+  theirs: { alignSelf: 'flex-start', backgroundColor: colors.surface, borderBottomStartRadius: 4, ...shadow.card },
   image: { width: 220, height: 220, borderRadius: radius.md },
-  composer: { flexDirection: 'row', alignItems: 'flex-end', gap: space.sm, padding: space.sm, backgroundColor: colors.surface, borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
-  input: { flex: 1, minHeight: minTouch - 4, maxHeight: 120, borderRadius: radius.lg, backgroundColor: colors.surfaceAlt, paddingHorizontal: space.md, paddingVertical: space.sm, fontSize: 16, color: colors.text, textAlign: 'auto' },
+  composer: { flexDirection: 'row', alignItems: 'flex-end', gap: space.sm, padding: space.md, backgroundColor: colors.surface, ...shadow.bar },
+  input: { flex: 1, minHeight: minTouch, maxHeight: 120, borderRadius: radius.xl, backgroundColor: colors.surfaceAlt, paddingHorizontal: space.md, paddingVertical: space.sm, fontSize: 16, color: colors.text, textAlign: 'auto' },
   iconBtn: { width: minTouch, height: minTouch, alignItems: 'center', justifyContent: 'center', borderRadius: minTouch / 2 },
   sendBtn: { backgroundColor: colors.primary },
 });

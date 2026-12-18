@@ -1,7 +1,7 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Banner, Body, Button, Card, Field, H2, Screen } from '@/components/ui';
+import { Banner, Body, Button, Card, Field, H2, IconTile, Screen } from '@/components/ui';
 import { Stars } from '@/components/Stars';
 import { errorKey, supabase } from '@/lib/supabase';
 import { useMe } from '@/providers/AuthProvider';
@@ -38,9 +38,10 @@ export default function ReviewScreen() {
         </>
       ) : (
         <>
-          <Card>
+          <Card style={{ alignItems: 'center', paddingVertical: 32 }}>
+            <IconTile icon="star" tone="warning" size={56} />
             <H2>{t('review.rating')}</H2>
-            <Stars value={rating} onChange={setRating} size={36} />
+            <Stars value={rating} onChange={setRating} size={40} />
             <Body muted small>{rating ? t('review.stars', { count: rating }) : ' '}</Body>
           </Card>
           <Field label={t('review.comment')} value={comment} onChangeText={setComment} multiline maxLength={2000} />

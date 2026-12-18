@@ -4,10 +4,11 @@ import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { DEFAULT_COMMISSION_RATE, fromCents, splitRelease, toCents, type Quote } from '@wasla/shared';
-import { Banner, Body, Button, Card, Field, H2, Money, Row, Screen } from '@/components/ui';
+import { Banner, Body, Button, Card, Field, H2, HighlightCard, Money, Row, Screen, SectionCard } from '@/components/ui';
 import { errorKey, supabase } from '@/lib/supabase';
 import { useMe } from '@/providers/AuthProvider';
-import { colors, space } from '@/theme';
+import { Text } from 'react-native';
+import { colors, font, space } from '@/theme';
 
 interface Draft { title: string; amount: string }
 
@@ -58,13 +59,17 @@ export default function QuoteEditor() {
   return (
     <Screen>
       <Stack.Screen options={{ title: t('quote.new') }} />
-      <Field label={t('quote.message')} value={message} onChangeText={setMessage} multiline maxLength={3000} />
+      <SectionCard title={t('quote.message')} icon="chatbox-ellipses-outline">
+        <Field label={t('quote.message')} value={message} onChangeText={setMessage} multiline maxLength={3000} />
+      </SectionCard>
       <H2>{t('quote.milestones')}</H2>
       <Body muted small>{t('quote.milestonesHint')}</Body>
       {items.map((it, k) => (
         <Card key={k}>
           <Row style={{ justifyContent: 'space-between' }}>
-            <Body style={{ fontWeight: '700' }}>#{k + 1}</Body>
+            <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={[font.small, { color: colors.onPrimary, fontWeight: '800' }]}>{k + 1}</Text>
+            </View>
             {items.length > 1 ? (
               <Pressable accessibilityRole="button" accessibilityLabel={t('common.delete')} hitSlop={10}
                 onPress={() => setItems((xs) => xs.filter((_, i) => i !== k))}>
@@ -77,10 +82,11 @@ export default function QuoteEditor() {
         </Card>
       ))}
       {items.length < 20 ? <Button variant="secondary" icon="add" title={t('quote.addMilestone')} onPress={() => setItems((xs) => [...xs, { title: '', amount: '' }])} /> : null}
-      <Card>
-        <Row style={{ justifyContent: 'space-between' }}><H2>{t('quote.total')}</H2><Money cents={total} size="amount" /></Row>
-        <Body muted small>{t('quote.youReceive', { amount: (net / 100).toFixed(2) + ' MAD', rate: Math.round(rate * 100) })}</Body>
-      </Card>
+      <HighlightCard>
+        <Body small style={{ color: colors.accentSoft }}>{t('quote.total')}</Body>
+        <Money cents={total} size="amount" color={colors.onPrimary} />
+        <Body small style={{ color: 'rgba(255,255,255,0.85)' }}>{t('quote.youReceive', { amount: (net / 100).toFixed(2) + ' MAD', rate: Math.round(rate * 100) })}</Body>
+      </HighlightCard>
       {error ? <Banner tone="danger">{error}</Banner> : null}
       <View style={{ gap: space.sm }}>
         <Button title={t('quote.submit')} onPress={submit} disabled={!valid} loading={loading} />

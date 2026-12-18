@@ -6,7 +6,7 @@ import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { toCents } from '@wasla/shared';
 import { Ionicons } from '@expo/vector-icons';
-import { Banner, Body, Button, Card, Chip, Field, H2, Row, Screen } from '@/components/ui';
+import { Banner, Body, Button, Card, Chip, Field, IconTile, Row, Screen, SectionCard, selectedCardStyle, type IconName } from '@/components/ui';
 import { isIsoDate } from '@/lib/format';
 import { uploadFile } from '@/lib/storage';
 import { errorKey, supabase } from '@/lib/supabase';
@@ -17,7 +17,7 @@ import { colors, radius, space } from '@/theme';
 export default function NewRequest() {
   const { t } = useTranslation();
   const { uid, clientProfile } = useMe();
-  const { services, cities } = useRefData();
+  const { services, cities, serviceIcon } = useRefData();
   const loc = useLocalized();
   const [serviceId, setServiceId] = useState<string | null>(null);
   const [cityId, setCityId] = useState<number | null>(clientProfile?.origin_city_id ?? null);
@@ -62,11 +62,12 @@ export default function NewRequest() {
   return (
     <Screen>
       <Stack.Screen options={{ title: t('request.new') }} />
-      <H2>{t('request.service')}</H2>
+      <SectionCard title={t('request.service')} icon="apps-outline">
       {services.map((s) => (
         <Card key={s.id} onPress={() => setServiceId(s.id)} accessibilityLabel={loc(s, 'name')}
-          style={serviceId === s.id ? { borderColor: colors.primary, borderWidth: 2 } : undefined}>
-          <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
+          style={serviceId === s.id ? selectedCardStyle : { borderWidth: 2, borderColor: 'transparent' }}>
+          <Row gap={space.md} style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
+            <IconTile icon={serviceIcon(s.id) as IconName} tone={serviceId === s.id ? 'primary' : 'neutral'} />
             <View style={{ flex: 1 }}>
               <Body style={{ fontWeight: '600' }}>{loc(s, 'name')}</Body>
               <Body muted small>{loc(s, 'description')}</Body>
@@ -75,8 +76,11 @@ export default function NewRequest() {
           </Row>
         </Card>
       ))}
-      <H2>{t('request.city')}</H2>
+      </SectionCard>
+      <SectionCard title={t('request.city')} icon="location-outline">
       <Row>{cities.map((c) => <Chip key={c.id} label={loc(c, 'name')} selected={cityId === c.id} onPress={() => setCityId(c.id)} />)}</Row>
+      </SectionCard>
+      <SectionCard title={t('request.description')} icon="create-outline">
       <Field label={t('request.title')} value={title} onChangeText={setTitle} placeholder={t('request.titlePlaceholder')} maxLength={140} />
       <Field label={t('request.description')} value={description} onChangeText={setDescription} multiline placeholder={t('request.descriptionPlaceholder')} maxLength={5000} />
       <Field label={t('request.budget')} value={budget} onChangeText={(v) => setBudget(v.replace(/[^\d.,]/g, ''))} keyboardType="decimal-pad" />
@@ -85,7 +89,8 @@ export default function NewRequest() {
         <View style={{ flex: 1 }}><Field label={t('request.endDate')} value={end} onChangeText={setEnd} placeholder="2027-01-15" /></View>
       </Row>
       {dateError ? <Body small style={{ color: colors.danger }}>{dateError}</Body> : null}
-      <H2>{t('request.photos')} <Body muted small>({t('common.optional')})</Body></H2>
+      </SectionCard>
+      <SectionCard title={`${t('request.photos')} (${t('common.optional')})`} icon="images-outline">
       <Row>
         {photos.map((p, i) => (
           <Pressable key={p.uri} accessibilityLabel={t('common.delete')} onPress={() => setPhotos((x) => x.filter((_, j) => j !== i))}>
@@ -94,6 +99,7 @@ export default function NewRequest() {
         ))}
         {photos.length < 6 ? <Button variant="secondary" icon="image-outline" title={t('request.addPhoto')} onPress={pick} /> : null}
       </Row>
+      </SectionCard>
       {error ? <Banner tone="danger">{error}</Banner> : null}
       <View style={{ gap: space.sm }}>
         <Button title={t('request.publish')} onPress={() => void submit(false)} disabled={!valid} loading={loading} />

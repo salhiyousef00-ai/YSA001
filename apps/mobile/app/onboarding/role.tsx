@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { UserRole } from '@wasla/shared';
-import { Banner, Body, Button, Card, H2, Screen, Title, type IconName } from '@/components/ui';
+import { Banner, Body, Button, Card, H2, IconTile, Screen, Title, selectedCardStyle, type IconName } from '@/components/ui';
 import { errorKey, supabase } from '@/lib/supabase';
 import { useAuth } from '@/providers/AuthProvider';
 import { colors, space } from '@/theme';
@@ -36,9 +36,9 @@ export default function RoleScreen() {
         const selected = role === o.role;
         return (
           <Card key={o.role} onPress={() => setRole(o.role)} accessibilityLabel={o.title}
-            style={selected ? { borderColor: colors.primary, borderWidth: 2 } : undefined}>
+            style={selected ? selectedCardStyle : { borderWidth: 2, borderColor: 'transparent' }}>
             <View style={{ flexDirection: 'row', gap: space.md, alignItems: 'center' }}>
-              <Ionicons name={o.icon} size={28} color={colors.primary} />
+              <IconTile icon={o.icon} size={56} tone={selected ? 'primary' : 'neutral'} />
               <View style={{ flex: 1, gap: 2 }}>
                 <H2>{o.title}</H2>
                 <Body muted small>{o.desc}</Body>

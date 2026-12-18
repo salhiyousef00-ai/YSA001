@@ -121,7 +121,15 @@ export default function MissionDetail() {
               <MilestoneStatusPill status={ms.status} />
               <Money cents={ms.amount_cents} size="h3" />
             </Row>
-            <Body style={{ fontWeight: '600' }}>{ms.position}. {ms.title}</Body>
+            <Row gap={space.md} style={{ flexWrap: 'nowrap' }}>
+              <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center',
+                backgroundColor: ms.status === 'released' ? colors.success : ms.status === 'disputed' ? colors.danger : colors.primarySoft }}>
+                {ms.status === 'released'
+                  ? <Ionicons name="checkmark" size={18} color={colors.onPrimary} />
+                  : <Body small style={{ fontWeight: '800', color: ms.status === 'disputed' ? colors.onPrimary : colors.primary }}>{ms.position}</Body>}
+              </View>
+              <Body style={{ fontWeight: '700', flex: 1 }}>{ms.title}</Body>
+            </Row>
             {ms.due_date ? <Body muted small>{fmtDate(ms.due_date)}</Body> : null}
             {openDispute ? (
               <Banner tone="danger" icon="flag">{t('mission.disputeReasonLabel', { reason: openDispute.reason })}</Banner>

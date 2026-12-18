@@ -4,7 +4,7 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { Linking, Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { Report, ReportMedia } from '@wasla/shared';
-import { Body, Button, Card, Empty, ErrorState, Loading, Row, Screen } from '@/components/ui';
+import { Body, Button, Card, Empty, ErrorState, IconTile, Loading, Row, Screen } from '@/components/ui';
 import { must, useAsync } from '@/hooks/useAsync';
 import { fmtDateTime } from '@/lib/format';
 import { signedUrls } from '@/lib/storage';
@@ -31,7 +31,10 @@ export default function ReportView() {
       {data.reports.length === 0 ? <Empty text={t('common.empty')} /> : null}
       {data.reports.map((r) => (
         <Card key={r.id}>
-          <Body muted small>{fmtDateTime(r.created_at)}</Body>
+          <Row gap={space.md} style={{ flexWrap: 'nowrap' }}>
+            <IconTile icon="document-text" size={40} />
+            <Body muted small>{fmtDateTime(r.created_at)}</Body>
+          </Row>
           <Body>{r.body}</Body>
           {r.report_media.map((m) => {
             const url = data.urls[m.storage_path];

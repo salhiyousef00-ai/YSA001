@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { DOC_TYPES, REQUIRED_DOC_TYPES, type DocType, type VerificationDocument } from '@wasla/shared';
-import { Banner, Body, Button, Card, H2, Pill, Row, Screen } from '@/components/ui';
+import { Banner, Body, Button, Card, H2, IconTile, Pill, Row, Screen } from '@/components/ui';
 import { VerificationPill } from '@/components/status';
 import { must, useAsync } from '@/hooks/useAsync';
 import { uploadFile } from '@/lib/storage';
@@ -76,7 +76,9 @@ export default function VerificationScreen() {
         const required = REQUIRED_DOC_TYPES.includes(type);
         return (
           <Card key={type}>
-            <Row style={{ justifyContent: 'space-between' }}>
+            <Row gap={space.md} style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
+              <IconTile icon={type === 'selfie' ? 'person-circle-outline' : type.startsWith('cin') ? 'card-outline' : 'document-text-outline'}
+                tone={d?.status === 'approved' ? 'success' : d?.status === 'rejected' ? 'danger' : d ? 'warning' : 'neutral'} />
               <View style={{ flex: 1, gap: 2 }}>
                 <H2>{t(`verification.docs.${type}`)}</H2>
                 <Body muted small>{required ? t('common.required') : t('common.optional')}</Body>

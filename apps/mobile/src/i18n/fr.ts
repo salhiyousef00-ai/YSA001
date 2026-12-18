@@ -36,6 +36,11 @@ const fr = {
     experienceYears: 'Années d’expérience', finish: 'Terminer', pickAtLeastOne: 'Sélectionnez au moins un élément.',
   },
   tabs: { home: 'Accueil', requests: 'Demandes', jobs: 'Opportunités', missions: 'Missions', wallet: 'Paiements', profile: 'Profil' },
+  pages: {
+    walletSub: 'Votre séquestre et vos versements, en temps réel.', jobsSub: 'Demandes ouvertes dans vos villes et services.',
+    requestsSub: 'Vos demandes et les devis reçus.', account: 'Compte', settings: 'Réglages', dangerZone: 'Zone sensible',
+    roleClient: 'Client', roleProvider: 'Prestataire', quotesCount: '{{count}} devis', budget: 'Budget', you: 'Vous',
+  },
   home: {
     hello: 'Bonjour {{name}}', newRequest: 'Nouvelle demande', activeMissions: 'Missions en cours',
     noMissions: 'Aucune mission en cours. Créez une demande pour recevoir des devis de prestataires vérifiés.',

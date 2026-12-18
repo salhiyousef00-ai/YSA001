@@ -38,6 +38,11 @@ const en: Translation = {
     experienceYears: 'Years of experience', finish: 'Finish', pickAtLeastOne: 'Select at least one item.',
   },
   tabs: { home: 'Home', requests: 'Requests', jobs: 'Opportunities', missions: 'Jobs', wallet: 'Payments', profile: 'Profile' },
+  pages: {
+    walletSub: 'Your escrow and payouts, in real time.', jobsSub: 'Open requests in your cities and services.',
+    requestsSub: 'Your requests and the quotes received.', account: 'Account', settings: 'Settings', dangerZone: 'Danger zone',
+    roleClient: 'Client', roleProvider: 'Provider', quotesCount: '{{count}} quotes', budget: 'Budget', you: 'You',
+  },
   home: {
     hello: 'Hello {{name}}', newRequest: 'New request', activeMissions: 'Active jobs',
     noMissions: 'No active jobs. Create a request to get quotes from verified providers.',
