@@ -53,6 +53,10 @@ const ar: Translation = {
     suspendedBanner: 'حسابك موقوف. يرجى التواصل مع الدعم.',
     heroClient: 'مشاريعك في المغرب، بمتابعة موثوقة.', heroProvider: 'مهامك ومدفوعاتك في مكان واحد.',
     statActive: 'مهام جارية', statDone: 'مهام منتهية', seeAll: 'عرض الكل',
+    todo: 'مطلوب منك', todoEmpty: 'لا شيء بانتظارك. كل شيء محدَّث.',
+    todoValidate: 'تقرير للموافقة', todoFund: 'مرحلة للإيداع', todoReport: 'تقرير للإرسال', todoDispute: 'نزاع جارٍ',
+    startTitle: 'إنشاء طلب', inEscrowHero: 'محفوظ', earnedHero: 'الأرباح الصافية',
+    progress: '{{done}}/{{total}} مراحل مسوّاة', recentDone: 'منتهية مؤخرًا', trustLine: 'لا يُصرف المبلغ إلا بعد موافقتك',
   },
   request: {
     new: 'طلب جديد', service: 'الخدمة', city: 'المدينة', title: 'العنوان', titlePlaceholder: 'مثال: متابعة بناء فيلا في طنجة',

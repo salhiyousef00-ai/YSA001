@@ -1,6 +1,6 @@
 import * as ImagePicker from 'expo-image-picker';
 import { Image } from 'expo-image';
-import { Stack, router } from 'expo-router';
+import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -19,7 +19,8 @@ export default function NewRequest() {
   const { uid, clientProfile } = useMe();
   const { services, cities, serviceIcon } = useRefData();
   const loc = useLocalized();
-  const [serviceId, setServiceId] = useState<string | null>(null);
+  const params = useLocalSearchParams<{ service?: string }>();
+  const [serviceId, setServiceId] = useState<string | null>(typeof params.service === 'string' ? params.service : null);
   const [cityId, setCityId] = useState<number | null>(clientProfile?.origin_city_id ?? null);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');

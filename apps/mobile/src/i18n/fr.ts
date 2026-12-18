@@ -51,6 +51,10 @@ const fr = {
     suspendedBanner: 'Votre compte est suspendu. Contactez le support.',
     heroClient: 'Vos projets au Maroc, suivis en toute confiance.', heroProvider: 'Vos missions et vos paiements, au même endroit.',
     statActive: 'Missions en cours', statDone: 'Missions terminées', seeAll: 'Tout voir',
+    todo: 'À faire', todoEmpty: 'Rien en attente de votre part. Tout est à jour.',
+    todoValidate: 'Rapport à valider', todoFund: 'Étape à financer', todoReport: 'Rapport à envoyer', todoDispute: 'Litige en cours',
+    startTitle: 'Lancer une demande', inEscrowHero: 'En séquestre', earnedHero: 'Revenus nets',
+    progress: '{{done}}/{{total}} étapes soldées', recentDone: 'Terminées récemment', trustLine: 'Paiement libéré uniquement après votre validation',
   },
   request: {
     new: 'Nouvelle demande', service: 'Service', city: 'Ville', title: 'Titre', titlePlaceholder: 'Ex. Suivi construction villa à Tanger',

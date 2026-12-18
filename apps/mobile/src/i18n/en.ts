@@ -53,6 +53,10 @@ const en: Translation = {
     suspendedBanner: 'Your account is suspended. Please contact support.',
     heroClient: 'Your projects in Morocco, followed with confidence.', heroProvider: 'Your jobs and payments, all in one place.',
     statActive: 'Active jobs', statDone: 'Completed jobs', seeAll: 'See all',
+    todo: 'To do', todoEmpty: 'Nothing is waiting on you. All caught up.',
+    todoValidate: 'Report to approve', todoFund: 'Milestone to fund', todoReport: 'Report to send', todoDispute: 'Dispute in progress',
+    startTitle: 'Start a request', inEscrowHero: 'In escrow', earnedHero: 'Net earnings',
+    progress: '{{done}}/{{total}} milestones settled', recentDone: 'Recently completed', trustLine: 'Payment released only after you approve',
   },
   request: {
     new: 'New request', service: 'Service', city: 'City', title: 'Title', titlePlaceholder: 'e.g. Villa construction follow-up in Tangier',
